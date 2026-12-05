@@ -159,10 +159,55 @@ objectifs. Les juges et leurs paramètres restent séparés, avec couverture app
 
 Le juge local Prometheus 2 utilise une API native llama.cpp locale, hors temps du
 bench, avec tokenisation et contrôle de contexte exacts. Il faut charger le modèle
-soi-même. Une erreur technique ne devient pas une mauvaise note du candidat. La
-fiche de Prometheus 2 annonce l’anglais ; ses notes françaises restent exploratoires.
-La notation manuelle demeure disponible. Les vérifications de cette version utilisent
-des moteurs simulés ; elles ne démontrent pas le classement de modèles réels.
+soi-même. Une erreur technique ne devient pas une mauvaise note du candidat.
+La notation manuelle demeure disponible. Les vérifications de cette version
+utilisent des moteurs simulés ; elles ne démontrent pas le classement de modèles réels.
+
+### Juge local : Prometheus 2 7B
+
+[Fiche officielle du modèle](https://huggingface.co/prometheus-eval/prometheus-7b-v2.0) ·
+[Télécharger le GGUF Q8_0 (quantification communautaire)](https://huggingface.co/mradermacher/prometheus-7b-v2.0-GGUF/resolve/main/prometheus-7b-v2.0.Q8_0.gguf).
+
+Exemple de profil pour le routeur llama.cpp. Adapte le chemin du modèle, le
+déchargement sur GPU et la taille de contexte à ta machine. Ce profil demande
+un contexte de 16 384 tokens.
+
+```ini
+[Prometheus-7B]
+# usage = evaluation-llb
+model = /data/IA/models/prometheus-7b-v2.0.Q8_0.gguf
+# LLB, jugement qualitatif : décodage glouton pour limiter la variabilité.
+temperature = 0.0
+top-k = 0
+top-p = 1.0
+min-p = 0.0
+repeat-penalty = 1.0
+presence-penalty = 0.0
+frequency-penalty = 0.0
+ctx-size = 16384
+n-gpu-layers = 99
+batch-size = 512
+ubatch-size = 256
+cache-type-k = f16
+cache-type-v = f16
+chat-template = mistral-v1
+spec-type = none
+```
+
+Charge toi-même `Prometheus-7B`. Dans LLB, sélectionne les essais de
+l’**Historique**, puis clique sur **Analyser la sélection avec un juge local**.
+Choisis le moteur llama.cpp local, clique sur **Détecter le juge chargé** et
+sélectionne l’alias avant de lancer l’analyse. Le moteur doit exposer les routes
+natives `/completion` et `/tokenize` sur une adresse de boucle locale. Dans le
+registre des moteurs, renseigne `"adapter": "openai"` et `"tokenize_path": "/tokenize"`.
+
+LLB prépare le prompt Mistral et le tokenise avant d’appeler `/completion` :
+le moteur ne reformate pas ces requêtes avec son gabarit de chat. Pour le
+jugement, LLB envoie explicitement `temperature=0`, `top_p=1`,
+`repeat_penalty=1`, `seed=0` et `cache_prompt=false`. La fiche du modèle indique
+l’anglais ; les notes sur des réponses en français restent exploratoires.
+
+## Compatibilité des exports
 
 Les nouveaux ZIP complets portent le format Local Lab Benchmark. Les archives et
 retours qualitatifs historiques restent importables. Les réponses et citations

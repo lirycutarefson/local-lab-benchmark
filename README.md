@@ -214,9 +214,50 @@ OpenAI compatibility alone is insufficient for this native adapter. Context is
 checked using exact tokenization and output reserve, without truncating evidence.
 Malformed judgments, unsupported references and insufficient context are technical
 issues, not zero grades. Judge prompts, outputs and costs remain inspectable.
-Prometheus 2's published model card specifies English; its French grading remains
-exploratory. Manual grading is also available. This release is verified using
+Manual grading is also available. This release is verified using
 simulated engines, not certified by a new real-model comparison.
+
+### Local judge: Prometheus 2 7B
+
+[Official model card](https://huggingface.co/prometheus-eval/prometheus-7b-v2.0) ·
+[Download the Q8_0 GGUF (community quantization)](https://huggingface.co/mradermacher/prometheus-7b-v2.0-GGUF/resolve/main/prometheus-7b-v2.0.Q8_0.gguf).
+
+Example llama.cpp router preset. Adjust the model path, GPU offload and context
+size to your machine; this example requests a 16,384-token context.
+
+```ini
+[Prometheus-7B]
+# usage = evaluation-llb
+model = /data/IA/models/prometheus-7b-v2.0.Q8_0.gguf
+# LLB qualitative judging: greedy decoding to reduce sampling variability.
+temperature = 0.0
+top-k = 0
+top-p = 1.0
+min-p = 0.0
+repeat-penalty = 1.0
+presence-penalty = 0.0
+frequency-penalty = 0.0
+ctx-size = 16384
+n-gpu-layers = 99
+batch-size = 512
+ubatch-size = 256
+cache-type-k = f16
+cache-type-v = f16
+chat-template = mistral-v1
+spec-type = none
+```
+
+Load `Prometheus-7B` yourself. In LLB, select the runs in **History** and choose
+**Analyze selection with a local judge**. Select the local llama.cpp engine, use
+**Detect loaded judge**, then choose the loaded alias and start the analysis.
+The engine must expose native `/completion` and `/tokenize` on a loopback address. In the engine
+registry, set `"adapter": "openai"` and `"tokenize_path": "/tokenize"`.
+
+LLB formats the Mistral prompt and tokenizes it before calling `/completion`;
+the server's chat template does not reformat those requests. LLB explicitly
+sends `temperature=0`, `top_p=1`, `repeat_penalty=1`, `seed=0` and
+`cache_prompt=false` for judging. The model card lists English; judge scores
+for French responses remain exploratory.
 
 ## Export compatibility
 
