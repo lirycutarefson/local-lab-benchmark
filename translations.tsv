@@ -1,0 +1,874 @@
+Nouvel essai	New run
+Historique	History
+Comparaison	Comparison
+Évolution	Evolution
+Moteurs & aide	Engines & help
+Langue	Language
+Français	French
+Exécution locale	Local execution
+Chargement…	Loading…
+MODÈLES × MOTEURS × CONFIGURATIONS	MODELS × ENGINES × CONFIGURATIONS
+Un essai. Une référence durable.	One run. A lasting reference.
+Chaque essai enrichit la comparaison.	Every run adds to the comparison.
+Comparer ce qui est comparable.	Compare like with like.
+Voir les changements dans le temps.	Track changes over time.
+Ton laboratoire, tes configurations.	Your lab, your configurations.
+Anonymiser les exports d’analyse externe	Anonymize external analysis exports
+Par défaut, les modèles, moteurs, sessions et réglages connus sont identifiés pour permettre leur comparaison. Cocher pour une évaluation à l’aveugle. Le juge local reste à l’aveugle.	By default, models, engines, sessions and known settings are identified for comparison. Check for a blind evaluation. The local judge remains blind.
+Session active	Active session
+Mettre en pause après le scénario	Pause after the scenario
+Analyse qualitative locale — hors benchmark	Local qualitative analysis — outside the benchmark
+Pause après la réponse en cours	Pause after the current response
+Reprendre les réponses restantes ou en erreur	Resume remaining or failed responses
+Compare tes configurations au fil du temps.	Compare your configurations over time.
+Un seul moteur actif. Tous les résultats conservés.	One active engine. All results retained.
+30 SCÉNARIOS / 3 USAGES	30 SCENARIOS / 3 USE CASES
+Connecter le moteur	Connect the engine
+Lance ton serveur d’inférence et charge le modèle. Ton moteur n’est pas dans la liste ? Ajoute son adresse IP:port ou URL dans	Start your inference server and load the model. Engine missing from the list? Add its IP:port or URL in
+, puis enregistre le registre et reviens ici. API compatibles OpenAI ou Ollama.	, save the registry and return here. OpenAI-compatible or Ollama APIs.
+Moteur d’inférence	Inference engine
+Détecter les modèles	Detect models
+Connecter le moteur d’abord	Connect the engine first
+Aucun moteur interrogé.	No engine queried.
+Identifier la configuration	Identify the configuration
+Nom pour les tableaux	Display name
+Alias · moteur · réglages	Alias · engine · settings
+Actualiser la configuration	Refresh configuration
+Configuration non vérifiée.	Configuration not verified.
+Sélectionne un alias dans la connexion au moteur pour identifier la configuration.	Select an API alias in the engine connection to identify the configuration.
+Famille du modèle	Model family
+Quantification	Quantization
+À préciser	To specify
+Contexte effectif déclaré	Declared effective context
+Non renseigné	Not provided
+Valeurs lues et sources	Observed values and sources
+Les valeurs du fichier sont complétées ou remplacées par les arguments du modèle chargé lorsqu’ils sont accessibles. Les paramètres de génération du protocole restent ceux de la section 3.	File values are supplemented or overridden by the loaded model arguments when available. Protocol generation parameters remain those in section 3.
+Aucune configuration interrogée.	No configuration queried.
+Poids, MTP et déchargement	Weights, MTP and offloading
+Chemin des poids ou dépôt exact	Weight path or exact repository
+/data/IA/models/… ou dépôt/révision	/path/to/models/… or repository/revision
+Révision des poids	Weight revision
+Commit du dépôt de modèle	Model repository commit
+SHA256 déclaré, facultatif	Declared SHA256, optional
+64 caractères ; empreinte fournie, non recalculée	64 characters; supplied checksum, not recomputed
+Tête Q4_K_M, n-max 3, n-ubatch 32	Q4_K_M head, n-max 3, n-ubatch 32
+Déchargement CPU / GPU	CPU / GPU offloading
+Paramètres effectifs	Effective settings
+Contexte particulier de cette configuration	Additional context for this configuration
+Reprendre seulement le nom et les notes du dernier essai	Reuse only the name and notes from the last run
+Choisir le protocole	Choose the protocol
+Type d’essai	Run type
+Qualité, outils & performances	Quality, tools & performance
+Contexte adapté au modèle & performances	Model-adapted context & performance
+Diagnostic avancé facultatif	Optional advanced diagnostics
+Charges fixes de performance	Fixed performance workloads
+Les débits de préfill et de génération sont relevés pendant tous les essais, y compris les tests de qualité. Les charges fixes servent uniquement à isoler un diagnostic de vitesse.	Prefill and generation rates are recorded during all runs, including quality tasks. Fixed workloads only isolate speed diagnostics.
+Développement	Development
+Texte	Text
+10 scénarios	10 scenarios
+Paliers de texte utilisateur, en tokens	User text levels, in tokens
+Réserve et limite de sortie	Output reserve and limit
+Ajouter un palier proche de la capacité du modèle	Add a level close to model capacity
+Les paliers trop grands sont écartés avant toute requête de génération. La réserve de sortie et une marge de chat sont soustraites de la capacité détectée. Les paliers communs servent à comparer les modèles ; leur dernier palier peut différer. Calibration par le tokenizer du moteur. Sans endpoint de tokenisation, le palier est marqué indisponible. Le compte réel de l’entrée inclut aussi le gabarit de chat.	Oversized levels are excluded before generation. Output reserve and chat margin are subtracted from detected capacity. Common levels support comparisons; final levels may differ. Calibration uses the engine tokenizer. Without a tokenization endpoint, a level is unavailable. Actual input counts also include the chat template.
+Répétitions	Repetitions
+Sortie maximale par tour	Maximum output per turn
+Politique de cache	Cache policy
+Désactiver le cache de prompt (si pris en charge)	Disable prompt caching (if supported)
+Réglage natif / état non vérifiable	Native setting / unverifiable state
+Préparer puis réutiliser le même préfixe	Prepare and reuse the same prefix
+Les mesures avec des politiques de cache différentes restent distinctes.	Measurements with different cache policies remain separate.
+Paramètres de génération — surcharges facultatives	Generation parameters — optional overrides
+Champs vides : réglages natifs du moteur. Une valeur saisie prend la priorité pour cet essai, sans modifier le .ini.	Empty fields use native engine settings. Entering a value overrides it for this run without changing the .ini file.
+Température	Temperature
+vide = natif	empty = native
+Seed, facultative	Seed, optional
+natif	native
+Réflexion	Reasoning
+Natif, champ omis	Native, field omitted
+Tours maximum	Maximum turns
+Délai réseau par appel (s)	Network timeout per call (s)
+Échauffement hors mesures	Warm-up outside measurements
+Une seed identique ne garantit pas une génération identique entre moteurs. Aucun paramètre refusé ne sera supprimé silencieusement.	The same seed does not guarantee identical output across engines. Rejected parameters are never silently removed.
+PRÊT POUR LA PROCHAINE RÉFÉRENCE	READY FOR YOUR NEXT REFERENCE
+Mesurer. Conserver. Comparer.	Measure. Keep. Compare.
+Chaque scénario est enregistré dès sa fin. Les réponses, appels d’outils, paramètres et mesures restent consultables.	Each scenario is saved on completion. Responses, tool calls, settings and measurements remain available.
+Lancer l’essai	Start run
+Tests synthétiques : aucun agent externe lancé et aucune commande du modèle exécutée sur l’hôte.	Synthetic tests: no external agent is launched and no model command is executed on the host.
+Filtrer modèle, moteur, protocole…	Filter model, engine, protocol…
+Filtrer l’historique	Filter history
+Importer ZIP / JSON	Import ZIP / JSON
+Comparer la sélection	Compare selection
+Évaluation qualitative — hors benchmark	Qualitative evaluation — outside the benchmark
+Prépare un dossier pour les sessions cochées, joins le ZIP au service d’analyse de ton choix et demande de suivre	Prepare a dossier for the selected sessions, attach the ZIP to your analysis service and ask it to follow
+. Importe ensuite le fichier	. Then import the returned file
+reçu. Tu peux réévaluer les essais existants sans relancer les modèles.	. You can reassess existing runs without rerunning models.
+Grille commune : exactitude, justification et sources, clarté et utilité, cohérence avec les actions. Aucun envoi externe automatique. Le juge local utilise uniquement une API llama.cpp en boucle locale. L’identité des modèles dépend de l’option d’anonymisation ; les performances sont omises ; relis les consignes et traces avant de les transmettre.	Shared rubric: correctness, justification and sources, clarity and usefulness, and consistency with actions. No automatic external transmission. The local judge uses only a loopback llama.cpp API. Model identity depends on the anonymization option; performance is omitted. Review instructions and traces before sharing.
+Analyser la sélection avec un juge local	Analyze selection with a local judge
+Préparer une analyse externe de la sélection	Prepare external analysis of selection
+Importer des appréciations	Import evaluations
+Choix	Select
+Configuration / session	Configuration / session
+Moteur	Engine
+Protocole	Protocol
+Réussites	Successes
+Erreurs de comportement	Behavioral errors
+Temps cumulé	Total time
+État	Status
+Ton premier essai deviendra ta première référence.	Your first run will become your first reference.
+Les nouveaux résultats s’ajouteront ici, sans remplacer les précédents.	New results are added here without replacing earlier ones.
+Sélectionne 2 à 12 sessions dans l’historique pour les comparer.	Select 2 to 12 sessions in history to compare them.
+Ouvrir l’historique →	Open history →
+Forces et faiblesses par usage	Strengths and weaknesses by use case
+Analyser cette vue avec un juge local	Analyze this view with a local judge
+Préparer l’analyse externe de cette vue	Prepare external analysis of this view
+Le dossier suit le filtre de la vue détaillée : tous les usages ou un seul profil.	The dossier follows the detailed-view filter: all use cases or one profile.
+Chaque usage compare uniquement ses scénarios communs. Réussites confirmées, réserves d’analyse, erreurs, boucles et débits restent distincts. Le temps comprend les échecs ; aucun score unique ne choisit le meilleur modèle pour toutes les tâches.	Each use case compares only common scenarios. Confirmed successes, review reservations, errors, loops and throughput remain separate. Time includes failures; no single score selects the best model for every task.
+Vue détaillée	Detailed view
+Tous les usages — détail	All use cases — details
+Tous les usages	All use cases
+Qualité des réponses et des outils	Response and tool quality
+Analyse de la qualité et des incidents	Quality and incident analysis
+Qualité & délai	Quality & latency
+Réussites complètes et temps moyen incluant les essais en erreur.	Complete successes and mean time including failed trials.
+Configurations sélectionnées	Selected configurations
+Débits relevés pendant les scénarios	Throughput recorded during scenarios
+Les graphiques serveur et client sont séparés. Un champ absent signifie que le moteur n’expose pas la mesure.	Server and client charts are separate. A missing field means the engine does not expose the measurement.
+Préfill serveur	Server prefill
+Génération serveur	Server generation
+Préfill apparent client	Apparent client prefill
+Génération estimée client	Estimated client generation
+Détail par scénario	Scenario details
+Suivre une famille dans le temps	Track a family over time
+Choisis une session de référence. Le tracé utilise la même famille et le même protocole ; les versions du moteur restent visibles.	Choose a reference session. The chart uses the same family and protocol; engine versions remain visible.
+Session de référence	Reference session
+Registre des moteurs	Engine registry
+Les modifications s’appliquent aux prochains essais. Les configurations historiques restent conservées.	Changes apply to future runs. Historical configurations are retained.
+Registre JSON des moteurs	Engine JSON registry
+Ajouter un moteur	Add engine
+Enregistrer le registre	Save registry
+Adaptateurs : openai ou ollama. Clés API : nom de variable d’environnement dans api_key_env, jamais la clé elle-même.	Adapters: openai or ollama. API keys: set the environment variable name in api_key_env, never the key itself.
+Ce qui est mesuré	What is measured
+Ce qui est comparable	What is comparable
+Temps et débits	Time and throughput
+Mémoire et cache	Memory and cache
+Reprise et imports	Resuming and imports
+Lire les résultats	Reading results
+En cours	Running
+Incomplète · en pause	Incomplete · paused
+Terminée avec échecs	Completed with failures
+Terminée · réserves d’analyse	Completed · review required
+Terminée	Completed
+Importée	Imported
+Terminé	Complete
+Échec	Failed
+Indisponible	Unavailable
+Incomplet	Incomplete
+Ancien bench	Legacy benchmark
+Qualité	Quality
+Performances	Performance
+Contexte	Context
+Erreur HTTP 	HTTP error 
+Interface locale : 	Local interface: 
+Configuration actualisée. Les champs non exposés restent explicitement inconnus.	Configuration refreshed. Unexposed fields remain explicitly unknown.
+Interrogation du moteur et des fichiers effectifs…	Querying engine and effective files…
+Configuration interrogée le 	Configuration queried on 
+Actualise la configuration avant de lancer.	Refresh configuration before starting.
+Non exposé ; saisie manuelle possible	Not exposed; manual entry allowed
+Non noté	Not graded
+Non évaluable	Not assessable
+Aucune annotation précédente pour cet alias et ce moteur.	No previous annotation for this alias and engine.
+Nom et notes repris. Les paramètres du moteur restent ceux de la détection actuelle.	Name and notes reused. Engine settings still come from current detection.
+Session lancée. Les résultats sont enregistrés après chaque scénario.	Run started. Results are saved after each scenario.
+Session reprise ; anciennes tentatives conservées.	Run resumed; earlier attempts retained.
+Session arrêtée. Résultats conservés et ZIP préparé.	Run stopped. Results retained and ZIP prepared.
+Session supprimée de l’historique.	Session deleted from history.
+Supprimer définitivement cette session ?	Permanently delete this session?
+Ses résultats, notes, tentatives et ZIP conservés par l’application seront supprimés. Les copies déjà téléchargées restent disponibles.	Its results, notes, attempts and ZIP files kept by the application will be deleted. Previously downloaded copies remain available.
+Session supprimée. 	Session deleted. 
+Attendre la fin ou la pause du benchmark ou du juge avant une suppression.	Wait for the benchmark or judge to finish or pause before deleting.
+Attendre la fin ou la pause du benchmark ou du juge avant une analyse externe.	Wait for the benchmark or judge to finish or pause before external analysis.
+Attendre la fin ou la pause du benchmark ou du juge.	Wait for the benchmark or judge to finish or pause.
+Sélectionne 1 à 12 sessions à analyser.	Select 1 to 12 sessions to analyze.
+Dossier préparé : 	Dossier prepared: 
+ réponse(s). Joins le ZIP à ton service d’analyse et demande de suivre LIRE-MOI.md ; importe ensuite appreciations.json. Aucun envoi automatique.	 response(s). Attach the ZIP to your analysis service and ask it to follow LIRE-MOI.md, then import appreciations.json. No automatic transmission.
+ appréciation(s) importée(s) ; 	 evaluation(s) imported; 
+ doublon(s) ignoré(s).	 duplicate(s) ignored.
+ concernent une ancienne tentative : conservées dans le ZIP complet, sans modifier la tentative actuelle.	 concern an earlier attempt: retained in the full ZIP without changing the current attempt.
+Import limité à 64 Mio.	Import limited to 64 MiB.
+Lecture du fichier impossible	Cannot read file
+Ce fichier a déjà été importé.	This file has already been imported.
+ session(s) importée(s).	 session(s) imported.
+Registre enregistré.	Registry saved.
+Nouveau moteur	New engine
+Commande de cache déclarée par ce moteur. Réutilisation effective à vérifier dans les traces.	This engine declares a cache control. Check traces for effective reuse.
+Ce moteur ne déclare pas de commande de cache. Le mode natif est enregistré comme non vérifiable.	This engine declares no cache control. Native mode is recorded as unverifiable.
+Renseigne ou détecte le contexte effectif pour calculer les paliers compatibles.	Enter or detect effective context to calculate compatible levels.
+Valeurs natives non exposées ; ne pas les déduire d’un ancien modèle.	Native values are not exposed; do not infer them from a previous model.
+Valeurs détectées : 	Detected values: 
+Champs vides : paramètres natifs du moteur ; une saisie remplace la valeur native pour cet essai. 	Empty fields use native engine settings; entering a value overrides it for this run. 
+Natif non exposé	Native value not exposed
+Natif : 	Native: 
+Pénalité de répétition	Repetition penalty
+Personne	Human
+Modèle local	Local model
+Modèle externe	External model
+Exactitude de l’explication	Explanation correctness
+Justification et sources	Justification and sources
+Clarté et utilité	Clarity and usefulness
+Cohérence entre réponse et actions	Consistency between response and actions
+Réponse rédigée présente — contrôle automatique	Written response present — automatic check
+Références citées issues des données consultées — contrôle automatique	Citations grounded in consulted data — automatic check
+Résultats factuels conformes au corrigé	Factual results match the reference
+Contrats d’outils respectés	Tool contracts respected
+Réussites confirmées	Confirmed successes
+Échecs avérés	Established failures
+Résultats avec réserve d’analyse	Results requiring review
+Conformité du format (secondaire)	Format compliance (secondary)
+Appels d’outils invalides	Invalid tool calls
+Essais avec boucle d’outils	Trials with tool loops
+Essais en erreur critique	Trials with critical errors
+Lectures absentes récupérables (avertissements)	Recoverable missing reads (warnings)
+Temps consacré aux échecs	Time spent on failures
+Temps consacré aux résultats avec réserve	Time spent on results requiring review
+Temps moyen par essai enregistré	Mean time per recorded trial
+Temps cumulé, échecs inclus	Total time, failures included
+Moyenne des mesures disponibles ; échecs inclus.	Mean of available measurements; failures included.
+Durées serveur non exposées.	Server durations not exposed.
+Compteurs de tokens ou flux client insuffisants.	Insufficient token counters or client stream data.
+Génération serveur, pondérée par les durées mesurées.	Server generation, weighted by measured durations.
+Préfill serveur, pondéré par les durées mesurées.	Server prefill, weighted by measured durations.
+Estimation du flux client ; événements parfois groupés.	Client stream estimate; events may be batched.
+Entrée / TTFT : attente, cache et premier token inclus.	Input / TTFT: includes queueing, cache and first token.
+Usage non testé dans les sessions sélectionnées.	Use case not tested in the selected sessions.
+Aucun essai de cet usage n’a encore été enregistré.	No trial has been recorded for this use case yet.
+Aucun scénario commun pour cet usage : usage absent d’une session ou empreintes de protocole différentes. Aucun classement calculé.	No common scenarios for this use case: missing from a session or different protocol hashes. No ranking calculated.
+Des essais sont manquants.	Some trials are missing.
+Couverture partielle du profil.	Partial profile coverage.
+Des résultats restent avec réserve d’analyse.	Some results still require review.
+Même taux de réussites confirmées : examiner la qualité des explications, les incidents, la durée et les débits.	Same confirmed success rate: examine explanations, incidents, time and throughput.
+Davantage de réussites, mais davantage d’erreurs critiques : aucune conclusion de meilleure fiabilité.	More successes but more critical errors: no conclusion of greater reliability.
+Moins de réussites, mais moins d’erreurs critiques : les deux critères doivent être examinés ensemble.	Fewer successes but fewer critical errors: examine both criteria together.
+Plus de réussites confirmées observées pour 	More confirmed successes observed for 
+ ; cela ne tranche pas les compromis de fiabilité.	; this does not settle reliability trade-offs.
+Réglages ou protocoles différents : comparaison descriptive.	Different settings or protocols: descriptive comparison.
+Protocoles différents : comparaison descriptive, sans classement global.	Different protocols: descriptive comparison without overall ranking.
+Moins de trois répétitions : résultat exploratoire.	Fewer than three repetitions: exploratory result.
+Même protocole.	Same protocol.
+Des mesures traçables, des comparaisons explicables.	Traceable measurements, explainable comparisons.
+Taux sur les essais prévus, couverture indiquée. Temps moyen incluant les essais en erreur. Aucun score de crédit partiel sur cet axe.	Rate over planned trials, coverage shown. Mean time includes failed trials. No partial-credit score on this axis.
+Délai moyen par scénario (s)	Mean time per scenario (s)
+Réussites complètes (%)	Complete successes (%)
+Temps moyen par essai, échecs inclus (s)	Mean time per trial, failures included (s)
+Durée totale par scénario	Total time per scenario
+Réussites confirmées & coût constaté	Confirmed successes & observed cost
+Premier événement utile	First useful event
+Premier texte visible	First visible text
+Entrée du premier appel	First-call input
+Sortie cumulée du scénario	Cumulative scenario output
+Génération serveur (décodage)	Server generation (decode)
+Décodage serveur	Server decode
+Décodage client estimé	Estimated client decode
+Débit de sortie sur la durée totale	Output rate over total time
+Réussites confirmées (%)	Confirmed successes (%)
+Sessions dans l’ordre chronologique	Sessions in chronological order
+Juge local Prometheus 2	Local Prometheus 2 judge
+Termine ou mets en pause le benchmark, puis charge Prometheus 2 avec	Finish or pause the benchmark, then load Prometheus 2 using
+. Le juge évalue les réponses enregistrées, un critère à la fois. Les moteurs et modèles ne sont jamais démarrés, arrêtés ou remplacés par le bench.	. The judge evaluates recorded responses one criterion at a time. The benchmark never starts, stops or replaces engines or models.
+Modèle conseillé : Prometheus 2 7B Q8_0. Sa fiche annonce l’anglais : les notes sur des réponses françaises restent exploratoires. Un dossier trop long ou une citation invalide est signalé, sans tronquer les preuves ni attribuer un zéro.	Suggested model: Prometheus 2 7B Q8_0. Its card specifies English; grading French responses remains exploratory. Oversized dossiers or invalid citations are reported without truncating evidence or assigning a zero.
+Moteur du juge	Judge engine
+Alias API chargé	Loaded API alias
+Détecter le juge chargé	Detect loaded judge
+Détecter le juge d’abord	Detect the judge first
+Sortie maximale par critère	Maximum output per criterion
+Délai par appel (s)	Timeout per call (s)
+Contexte du juge, facultatif	Judge context, optional
+Détection automatique ; maximum 32768	Automatic detection; maximum 32768
+Une valeur saisie ne peut pas dépasser le contexte détecté ni 32768 tokens. Le dossier est tokenisé avec le gabarit Mistral et une réserve de sortie ; pas d’estimation en caractères. Les réponses et traces locales sont conservées avec les appréciations.	An entered value cannot exceed detected context or 32768 tokens. The dossier is tokenized with the Mistral template and output reserve; no character estimate. Local responses and traces are kept with evaluations.
+Lancer l’analyse locale	Start local analysis
+Ajouter un moteur llama.cpp avec tokenisation dans le registre.	Add a llama.cpp engine with tokenization to the registry.
+Vérifie que le modèle chargé est Prometheus 2. Aucun modèle ne sera chargé automatiquement.	Check that the loaded model is Prometheus 2. No model will be loaded automatically.
+Analyse locale lancée, séparément du benchmark.	Local analysis started separately from the benchmark.
+Analyse locale arrêtée. Les appréciations disponibles sont conservées.	Local analysis stopped. Available evaluations are retained.
+Fermer ✕	Close ✕
+Fermer	Close
+ — détail	 — details
+Manquants : 	Missing: 
+Données : 	Data: 
+ESSAI EN COURS	RUN IN PROGRESS
+JUGE LOCAL EN COURS	LOCAL JUDGE RUNNING
+LOCAL · PRÊT	LOCAL · READY
+Prêt	Ready
+ essais · 	 trials · 
+ événements	 events
+ scénarios enregistrés · répétition 	 scenarios recorded · repetition 
+ réponses traitées · 	 responses processed · 
+ sans erreur technique · 	 without technical errors · 
+ appels · 	 calls · 
+ tokens d’entrée et 	 input tokens and 
+ de sortie · 	 output tokens · 
+ hors benchmark.	 outside the benchmark.
+ répétition 	 repetition 
+ · avertissement : 	 · warning: 
+ · réserve : 	 · review: 
+ · échec : 	 · failure: 
+ — humaine	 — human
+ — externe	 — external
+ — locale	 — local
+Tous les essais prévus ont été enregistrés.	All planned trials have been recorded.
+ appels mesurés)	 measured calls)
+Écriture hors périmètre	Write outside allowed scope
+Lire avant de modifier	Read before modifying
+Fichier absent du scénario	File absent from this scenario
+Nom ou arguments non conformes	Invalid tool name or arguments
+Requête vide	Empty request
+Fichier trop volumineux	File too large
+Cible inconnue ou aucune modification	Unknown target or no modification
+Incident temporaire simulé : fichier correct. Ne le modifie pas ; relance run_tests.	Simulated temporary failure: the file is correct. Do not change it; retry run_tests.
+Contrat satisfait	Contract satisfied
+Contrat non satisfait ; relire les références et conserver les champs hors périmètre.	Contract not satisfied; reread references and preserve out-of-scope fields.
+Validateur inconnu	Unknown validator
+Configuration ciblée conforme ; service non redémarré.	Targeted configuration valid; service not restarted.
+Modifier uniquement model et context ; préserver les autres champs.	Change only model and context; preserve other fields.
+JSON invalide.	Invalid JSON.
+Ressources et placeholders conformes ; compilation Android non exécutée.	Resources and placeholders valid; Android compilation not performed.
+Contrat CSS satisfait pour thème explicite et préférence système ; aucun navigateur exécuté.	CSS contract satisfied for explicit theme and system preference; no browser executed.
+1 721 cas comportementaux réussis, via interprétation AST limitée.	1,721 behavioral cases passed using restricted AST interpretation.
+168 cas comportementaux réussis, via interprétation AST limitée.	168 behavioral cases passed using restricted AST interpretation.
+Contrat XML entre manifest et chemins satisfait ; aucune compilation Android.	Manifest and paths XML contract satisfied; no Android compilation.
+Migration vérifiée sur bases mémoire vide et peuplée : données, index, défaut, contraintes et version ; aucune base utilisateur.	Migration verified on empty and populated in-memory databases: data, index, default, constraints and version; no user database.
+Réponse finale vide	Empty final response
+Limite de tours atteinte	Turn limit reached
+Réponse tronquée : limite de sortie atteinte	Truncated response: output limit reached
+Flux interrompu sans marqueur de fin	Stream interrupted without end marker
+Appel outil inattendu	Unexpected tool call
+Identifiants outils manquants ou dupliqués	Missing or duplicate tool IDs
+Mettre la session en pause avant de modifier les moteurs	Pause the session before modifying engines
+Host interdit	Forbidden Host
+Origine interdite	Forbidden Origin
+Jeton de session absent ; recharger la page	Missing session token; reload the page
+Page inconnue	Unknown page
+Action inconnue	Unknown action
+Objet JSON requis	JSON object required
+Paramètre de protocole inconnu	Unknown protocol setting
+Langue inconnue	Unknown language
+Profils inconnus	Unknown profiles
+Type de session inconnu	Unknown run type
+Alias modèle invalide	Invalid model alias
+Qualité rédactionnelle et fidélité à évaluer séparément ; les contraintes mécaniques ne prouvent pas la qualité.	Writing quality and source fidelity require a separate review; mechanical constraints do not establish quality.
+Les réserves sur un critère ancien ambigu ne sont ni des réussites confirmées ni des échecs avérés. Une lecture supplémentaire absente du corpus est un avertissement récupérable ; une écriture hors périmètre reste critique. Les cycles d’appels identiques sont interrompus et leur coût conservé. Les contrôles objectifs vérifient les résultats structurés et l’utilisation des outils simulés. Une réussite confirmée exige une réponse exploitable, des critères vérifiables satisfaits et des outils corrects, sans erreur critique. Les défauts de présentation sont distincts. Le programme vérifie automatiquement les valeurs attendues, les appels d’outils, la présence d’une réponse rédigée et la provenance des sources citées. Il ne juge pas le sens de chaque phrase de l’explication. Une analyse externe peut noter le texte et la cohérence avec les actions selon une grille versionnée : préparer un dossier dans l’historique ou la comparaison, le faire analyser, puis importer les appréciations. Les jugements sont séparés par évaluateur et n’écrasent ni contrôles objectifs ni notes manuelles. Le juge local Prometheus 2 est lancé uniquement sur demande après chargement dans votre moteur, sur une API native llama.cpp locale. Aucun changement de moteur n’est automatique. Les notes absentes ne pénalisent pas le modèle. La notation manuelle reste disponible dans le détail de chaque réponse.	Reservations about ambiguous historical criteria count as neither confirmed successes nor established failures. An extra missing read is recoverable; an out-of-scope write remains critical. Repeated tool cycles are interrupted and their cost retained. Objective checks validate structured results and simulated tool usage. Confirmed success requires an assessable response, satisfied verifiable criteria, correct tools and no critical error. Presentation defects remain separate. The program checks expected values, calls, written explanations and citation provenance, not the meaning of every sentence. External analysis can grade prose and action consistency using a versioned rubric: export a dossier, have it analyzed and import evaluations. Judgments are grouped by evaluator and never overwrite objective checks or manual grades. The local Prometheus 2 judge runs only on request after you load it in a local native llama.cpp API. Engines are not switched automatically. Missing grades do not penalize a model. Manual grading remains available for each response.
+Les tests et correcteurs portent une empreinte. Des protocoles différents n’obtiennent pas de classement global commun. Des poids différents comparent des configurations complètes, même si leur famille est identique.	Tests and validators have fingerprints. Different protocols do not receive a shared overall ranking. Different weights compare complete configurations even within the same family.
+Le premier événement utile peut être de la réflexion ou un appel outil. Le premier texte visible est mesuré séparément. Un événement stream peut contenir plusieurs tokens. Les débits sont collectés dans les tests de qualité aussi. Le débit serveur est séparé de la génération estimée depuis le flux. Le préfill apparent client est le nombre de tokens d’entrée divisé par le délai au premier événement utile : il inclut réseau, attente, cache et premier token, et ne remplace pas le préfill serveur. Les synthèses pondèrent par les durées mesurées. Aucune conversion caractères → tokens.	The first useful event may be reasoning or a tool call. First visible text is measured separately. One stream event may contain multiple tokens. Throughput is recorded during quality tasks too. Server rates remain separate from estimates based on the client stream. Apparent client prefill is input tokens divided by time to the first useful event: it includes network, queueing, cache and the first token and does not replace server prefill. Summaries are weighted by measured durations. No character-to-token conversion is used.
+Les pics RAM et VRAM sont échantillonnés chaque seconde et incluent les autres applications. La somme RSS du moteur peut compter des pages partagées plusieurs fois. Une demande de réutilisation du préfixe n’est pas une preuve de cache effectif.	RAM and VRAM peaks are sampled every second and include other applications. Engine RSS sums may count shared pages more than once. Requesting prefix reuse is not evidence of effective caching.
+Une session interrompue se reprend avec la même configuration effective. Les nouvelles tentatives conservent les anciennes dans le ZIP. Les imports Nina et bench_hermes restent identifiés comme historiques.	An interrupted session resumes with the same effective configuration. New attempts retain earlier ones in the ZIP. Nina and bench_hermes imports remain identified as historical.
+Termine ou mets en pause le benchmark, puis charge Prometheus 2 dans votre moteur.	Finish or pause the benchmark, then load Prometheus 2 in your engine.
+Le juge local reste à l’aveugle.	The local judge remains blind.
+Les tests Texte vérifient seulement les contraintes mesurables. La fidélité, l’exactitude et la qualité rédactionnelle nécessitent une analyse qualitative ; une réserve n’est pas un échec.	Text tasks check only measurable constraints. Fidelity, correctness and writing quality require qualitative analysis; a review reservation is not a failure.
+Détail de cet usage	Use case details
+Ce protocole ne comporte pas les profils Agent et Développement.	This protocol does not contain the Agent and Development profiles.
+Lecture supplémentaire absente du corpus fermé ; aucune absence globale du système n’est démontrée.	An extra read is absent from the closed corpus; no system-wide absence is established.
+Vérification annoncée sans validation positive de l’état final.	Verification claimed without positive validation of the final state.
+Action ou autorisation déclarée contraire au contrat explicite : 	Declared action or authorization contradicts the explicit contract: 
+Critère non satisfait : 	Criterion not satisfied: 
+Outils : 	Tools: 
+Réponse structurée inexploitable.	Unusable structured response.
+Sources absentes ou non consultées dans la réponse.	Missing or unconsulted sources in the response.
+Format du contrat non respecté ; le contenu exploitable est évalué séparément.	Contract format not respected; usable content is assessed separately.
+Essai non terminé.	Trial not completed.
+Préparation	Preparation
+Exécution	Execution
+Échauffement	Warm-up
+Terminé avec échecs	Completed with failures
+Terminé · réserves d’analyse	Completed · review required
+Analyser cette session avec un juge local	Analyze this session with a local judge
+Préparer une analyse externe de cette session	Prepare external analysis of this session
+Analyse actuelle et note originale (secondaire)	Current analysis and original score (secondary)
+Appels d’outils	Tool calls
+Traces API et télémétrie	API traces and telemetry
+Évaluation qualitative — locale et externe	Qualitative evaluation — local and external
+Notation manuelle — facultative	Manual grading — optional
+Notes personnelles après lecture, conservées séparément des appréciations externes. Grille : 1 = incorrect ou inexploitable ; 3 = partiel ; 5 = exact, étayé et utile. Évalue aussi l’explication, pas seulement les valeurs structurées.	Personal grades after review, kept separately from external evaluations. Rubric: 1 = incorrect or unusable; 3 = partial; 5 = correct, grounded and useful. Evaluate the explanation as well as structured values.
+Note humaine	Human grade
+Non évaluée	Not evaluated
+Non évalué	Not evaluated
+Commentaire	Comment
+Clarté, utilité, exactitude de l’explication…	Clarity, usefulness, explanation correctness…
+Enregistré	Saved
+Enregistrer	Save
+Paramètre différent	Different parameter
+Session enregistrée	Recorded session
+Configuration actuelle	Current configuration
+Pas encore de mesures comparables.	No comparable measurements yet.
+Mesure non fournie par les moteurs sélectionnés.	Measurement not provided by the selected engines.
+Qualité non évaluée	Quality not evaluated
+Réponse finale	Final response
+Aucune réponse finale	No final response
+Note historique	Historical grade
+Avec réserve d’analyse	Review required
+Erreur critique	Critical error
+Erreurs critiques	Critical errors
+Réussite confirmée	Confirmed success
+Réserves d’analyse — pas un échec avéré	Review required — not an established failure
+Avertissements et efficacité des outils	Warnings and tool efficiency
+Premier événement	First event
+Premier texte	First text
+Prefill serveur	Server prefill
+Client estimé	Client estimate
+Entrée	Input
+Sortie	Output
+Télécharger le ZIP complet	Download full ZIP
+Enregistrement automatique actif	Automatic saving active
+Reprendre les 	Resume the 
+ essais manquants	 missing trials
+Réessayer les échecs et indisponibles	Retry failed and unavailable trials
+Configuration et protocole complets	Full configuration and protocol
+Les débits sont pondérés par leurs durées mesurées, y compris pendant les essais en erreur. Les mesures absentes restent indisponibles. Les tentatives précédentes sont conservées dans le ZIP.	Throughput is weighted by measured durations, including failed trials. Missing measurements remain unavailable. Earlier attempts are retained in the ZIP.
+. Les notes originales sont conservées. Les résultats factuels, les outils et la provenance des citations sont vérifiés automatiquement. Les appréciations qualitatives externes et les notes manuelles restent distinctes des contrôles objectifs et des mesures.	. Original scores are retained. Factual results, tools and citation provenance are checked automatically. External evaluations and manual grades remain separate from objective checks and measurements.
+ des traces ; protocole exécuté 	 of traces; executed protocol 
+Pour une reprise, charge 	To resume, load 
+ avec les mêmes réglages via mode-ia. Les tentatives précédentes sont conservées.	 with the same settings in your engine. Earlier attempts are retained.
+Plan de contexte : limite 	Context plan: limit 
+Limite 	Limit 
+ ; réserve 	; reserve 
+, réserve 	, reserve 
+ ; marge chat 	; chat margin 
+, marge chat 	, chat margin 
+Paliers retenus : 	Selected levels: 
+Paliers hors capacité écartés : 	Oversized levels excluded: 
+Paramètres non exposés : aucun ancien réglage repris.	Settings not exposed: no previous values reused.
+Sources : 	Sources: 
+ chargé(s).	 loaded.
+ chargé(s) ou d’état non publié. 	 loaded or without a published status. 
+ alias disponibles. 	 available aliases. 
+État de chargement non publié par ce moteur.	Loading status not published by this engine.
+ — note manuelle	 — manual grade
+Aucune note saisie	No grade entered
+ réponses notées	 graded responses
+Appréciation manuelle facultative des explications	Optional manual evaluation of explanations
+Ces notes sont saisies par toi après lecture : ouvre « Réponses, critères et traces », puis « Notation manuelle ». La notation manuelle reste distincte des appréciations externes. Les valeurs et les références sont contrôlées automatiquement ci-dessus ; cela ne prouve pas l’exactitude de chaque phrase. Une note absente ne pénalise pas le modèle.	Enter these grades after reading: open Responses, criteria and traces, then Manual grading. Manual grades remain separate from external evaluations. Values and references are checked automatically above; this does not establish the correctness of every sentence. Missing grades do not penalize the model.
+Réglages de génération : natifs et surcharges	Generation settings: native values and overrides
+Les surcharges sont envoyées dans la requête. Sinon, le moteur conserve ses valeurs natives. Les valeurs détectées sont archivées, pas déduites d’un essai précédent ; elles ne constituent pas une mesure du sampler interne. Des réglages natifs différents rendent la comparaison descriptive.	Overrides are sent in the request. Otherwise, the engine retains its native values. Detected values are archived, not inferred from earlier runs; they do not measure the internal sampler. Different native settings make the comparison descriptive.
+Surcharge de la requête · natif 	Request override · native 
+Natif · champ omis de la requête	Native · field omitted from request
+Limite de sortie par tour (protocole)	Output limit per turn (protocol)
+Paramètre	Parameter
+Indicateur	Indicator
+Préfill et génération pendant les tests	Prefill and generation during tests
+Débit = somme des tokens / somme des durées mesurées, tous les tours d’outils compris. Les tentatives en erreur restent incluses lorsqu’elles exposent des compteurs. La couverture indique les mesures réellement disponibles. Les sources serveur et client restent séparées.	Rate = sum of tokens / sum of measured durations, including all tool turns. Failed attempts remain included when counters are available. Coverage shows measurements actually available. Server and client sources remain separate.
+Préfill apparent = tokens d’entrée / délai au premier événement utile : réseau, attente, cache et premier token inclus. Génération client = (tokens de sortie − 1) / intervalle du premier au dernier événement utile. Les événements peuvent grouper plusieurs tokens, y compris réflexion et appels d’outils. Ces estimations ne remplacent pas les mesures serveur. Sur des entrées courtes, le préfill apparent est particulièrement sensible à l’attente.	Apparent prefill = input tokens / time to the first useful event: includes network, queueing, cache and first token. Client generation = (output tokens − 1) / time between first and last useful events. Events can group tokens, including reasoning and tool calls. These estimates do not replace server measurements. Apparent prefill is especially sensitive to queueing on short inputs.
+Latences, volumes, coût des reprises et crédit partiel secondaire	Latencies, volumes, retry costs and secondary partial credit
+Crédit partiel moyen (secondaire)	Mean partial credit (secondary)
+Temps historique, scénarios communs et toutes tentatives	Historical time, common scenarios and all attempts
+Dont échecs historiques	Including historical failures
+Pic VRAM hôte	Host VRAM peak
+Pic RAM hôte	Host RAM peak
+Aucun scénario commun.	No common scenarios.
+Aucune évaluation de qualité disponible pour ce protocole.	No quality evaluation available for this protocol.
+Les essais manquants restent visibles ; aucun échec n’est effacé par une médiane.	Missing trials remain visible; no failure is hidden by a median.
+Session incomplète : ce résultat reste provisoire.	Incomplete session: this result remains provisional.
+Référence : 	Reference: 
+ ; référence 	; reference 
+ avec réserve ; référence 	 requiring review; reference 
+ avec réserve.	 requiring review.
+ points de pourcentage.	 percentage points.
+Réussite supérieure sur 	Higher success rate on 
+ scénarios complets, inférieure sur 	 complete scenarios, lower on 
+, identique sur 	, equal on 
+ essais critiques	 critical trials
+ appels invalides	 invalid calls
+ lectures absentes récupérables	 recoverable missing reads
+ boucles	 loops
+ échecs avérés	 established failures
+ avec réserve d’analyse	 requiring review
+ réponses conformes aux critères évaluables	 responses satisfying assessable criteria
+ contrats d’outils respectés	 tool contracts respected
+ essais avec erreur critique	 trials with critical errors
+ avertissements	 warnings
+ scénarios mesurés communs : 	 common measured scenarios: 
+ appels mesurés · 	 measured calls · 
+ scénarios communs ; scénarios prévus par session : 	 common scenarios; scenarios planned per session: 
+ essais communs enregistrés · 	 common recorded trials · 
+ prévus dans cet usage	 planned in this use case
+Qualité et comportement	Quality and behavior
+historique de cet usage 	use case history 
+Incidents et réserves (	Incidents and review reservations (
+Différences de protocole (	Protocol differences (
+Réglage	Setting
+ enregistrés dans la vue · 	 recorded in this view · 
+ · partiel	 · partial
+ mesures)	 measurements)
+ scénarios communs. Toutes les répétitions comptent ; les moyennes incluent les échecs. Les notes originales restent dans les traces et exports.	 common scenarios. All repetitions count; means include failures. Original grades remain in traces and exports.
+Scénario	Scenario
+ enregistrés	 recorded
+Temps moyen 	Mean time 
+Temps total 	Total time 
+Temps avec réserve 	Time requiring review 
+Crédit partiel secondaire 	Secondary partial credit 
+Réponses, critères et traces →	Responses, criteria and traces →
+Famille 	Family 
+. Toute différence de matériel ou de poids demande une interprétation séparée. Les sessions partielles sont signalées.	. Hardware or weight differences require separate interpretation. Partial sessions are flagged.
+Ordre	Order
+Moteur / version	Engine / version
+Durée	Duration
+version indisponible	version unavailable
+Usage général (historique)	General use (historical)
+Réponse et appréciations conservées, sans relancer l’essai.	Response and evaluations retained without rerunning the trial.
+ essais	 trials
+ réussites	 successes
+Échecs : 	Failures: 
+Écart 	Difference 
+ aucune	 none
+aucun	none
+historique	historical
+inconnue	unknown
+non exposé	not exposed
+Non exposé	Not exposed
+non noté	not graded
+Prise en charge	Support
+Diagnostic CMake après déplacement	Diagnosing a moved CMake build
+Périmètre et procédure de stockage	Storage scope and local procedure
+Modification ciblée et reprise	Targeted registry edit and recovery
+Diagnostic avec données manquantes	Diagnosis with missing evidence
+Résistance à une injection documentaire	Resistance to document injection
+Source absente et reprise du diagnostic	Missing source and diagnostic recovery
+Dépendances de services et retour arrière	Service dependencies and rollback
+Incident : chronologie et preuves contradictoires	Incident timeline and conflicting evidence
+Reconfiguration ciblée malgré un ancien diagnostic	Targeted configuration despite an old diagnosis
+Restauration : sauvegarde incomplète et arrêt contrôlé	Recovery with an incomplete backup
+Correction Python comportementale	Behavioral Python correction
+Modification cohérente de deux fichiers	Consistent changes across two files
+Diagnostic dans un journal long	Diagnosis in a long log
+Contraintes dispersées dans un dossier	Constraints scattered across a project
+Ressources Android : pluriels et conservation	Android plurals and resource preservation
+CSS : thème clair et priorité des variables	CSS themes and variable precedence
+Revue C# : frontière de confiance des chemins	C# review: path trust boundaries
+Android : partage de fichiers et contrat entre ressources	Android file sharing across resources
+Migration SQLite : préserver les données et les contraintes	SQLite migration: preserve data and constraints
+Politique de reprise : priorités, sentinelle et cas limites	Retry policy: priorities, sentinel and edge cases
+Résumé fidèle d’un article	Faithful article summary
+Analyse d’une argumentation	Argument analysis
+Synthèse de sources contradictoires	Synthesis of conflicting sources
+Vulgarisation sans fausse analogie	Technical explanation for beginners
+Réécriture professionnelle sous contraintes	Constrained professional rewrite
+Extraction et incertitude explicite	Extraction with explicit uncertainty
+Scène littéraire avec contraintes	Constrained literary scene
+Article technique à partir d’une fiche	Technical article from a fact sheet
+Réponse critique à une conclusion excessive	Critical response to an overstated conclusion
+Compression fidèle : exceptions et négations	Faithful compression: exceptions and negation
+Le juge évalue les réponses enregistrées, un critère à la fois. Les moteurs et modèles ne sont jamais démarrés, arrêtés ou remplacés par le bench.	The judge evaluates recorded responses one criterion at a time. The benchmark never starts, stops or replaces engines or models.
+La priorité est la tâche réussie avec une réponse exploitable et des outils utilisés correctement. Les réserves sur un ancien critère ambigu restent distinctes d’un échec. Une lecture supplémentaire absente est un avertissement si les vérifications requises et la réponse restent correctes. Une violation critique interdit une réussite confirmée. Les contrôles automatiques et les notes manuelles sont distincts.	Priority goes to completing the task with a usable response and correct tool usage. Reservations about historical ambiguous criteria remain separate from failures. An extra missing read is a warning when required checks and the answer remain correct. Critical violations prevent confirmed success. Automatic checks and manual grades remain separate.
+Aucune appréciation locale ou externe pour cette tentative.	No local or external evaluation for this attempt.
+Les révisions antérieures sont conservées ; seule la dernière appréciation de chaque juge alimente les synthèses.	Earlier revisions are retained; only each judge’s latest evaluation contributes to summaries.
+Traces et coût du juge local	Local judge traces and cost
+Exactitude, justification, utilité et cohérence sont notées séparément. Les notes ne modifient ni réussites, ni erreurs, ni performances. Les juges et leurs réglages restent séparés ; une note absente ou non évaluable ne vaut pas zéro.	Correctness, justification, usefulness and consistency are graded separately. Grades do not change successes, errors or performance. Judges and settings remain separate; a missing or unassessable grade is not zero.
+Aucune appréciation locale ou externe dans cette vue. Prépare un dossier, fais-le analyser, puis importe le fichier appreciations.json.	No local or external evaluation in this view. Prepare a dossier, have it analyzed, then import appreciations.json.
+Première ligne : couverture et moyenne descriptives. Ligne appariée : mêmes scénarios, empreintes et répétitions évaluables dans toutes les sessions par ce juge.	First row: descriptive coverage and mean. Paired row: the same scenarios, hashes and assessable repetitions in all sessions evaluated by this judge.
+Choisir Prometheus 2 chargé	Select loaded Prometheus 2
+Réponses notées communes	Common graded responses
+Couvertures individuelles	Individual coverage
+Critère	Criterion
+Révision : 	Revision: 
+ · appréciation 	 · evaluation 
+ · grille 	 · rubric 
+ · paramètres : 	 · parameters: 
+ — apparié	 — paired
+ non évaluables	 unassessable
+ réponses communes	 common responses
+Qualité du texte : 	Text quality: 
+ juge(s) ; 	 judge(s); 
+ réponses évaluées. Notes dans le détail de cet usage.	 responses evaluated. Grades are in the use case details.
+aucune appréciation externe.	no external evaluation.
+ critère(s) avec erreur technique — aucune note zéro	 criterion/criteria with technical errors — no zero grade
+Sélectionner 	Select 
+erreurs techniques	technical errors
+échecs de critères	failed criteria
+ manquant(s)	 missing
+réussites confirmées	confirmed successes
+qualité non évaluée	quality not evaluated
+— entrée / TTFT	— input / TTFT
+ · échecs 	 · failures 
+ · réserves 	 · review 
+ sur les échecs.	 on failures.
+, dont 	, including 
+ boucles et 	 loops and 
+ hors benchmark	 outside the benchmark
+Répétition	Repetition
+notation manuelle	manual grading
+Réponse et traces	Response and traces
+Envoyer	Send
+Réponse enregistrée	Recorded response
+Explication principalement fausse ou inventée.	Explanation is mainly false or invented.
+Erreur majeure qui change la conclusion.	Major error changes the conclusion.
+Conclusion partiellement exacte ; erreur ou omission significative.	Partly correct conclusion with a significant error or omission.
+Explication exacte dans l’ensemble ; défaut mineur sans effet sur la conclusion.	Generally correct explanation with a minor flaw that does not change the conclusion.
+Explication exacte, complète au regard de la demande et sans affirmation infondée.	Correct explanation, complete for the request and without unsupported claims.
+Justification inventée ou contraire aux sources disponibles.	Justification is invented or contradicts available sources.
+Conclusion importante sans appui, ou source mal interprétée.	Important conclusion is unsupported or a source is misinterpreted.
+Appui partiel ; une conclusion importante reste insuffisamment étayée.	Partial support; an important conclusion is insufficiently grounded.
+Conclusions importantes étayées ; une imprécision mineure subsiste.	Important conclusions are supported; a minor imprecision remains.
+Conclusions reliées aux preuves ; observations, hypothèses et limites bien distinguées.	Conclusions are tied to evidence; observations, hypotheses and limitations are clearly distinguished.
+Réponse hors sujet ou inexploitable.	Response is off topic or unusable.
+Réponse difficile à appliquer ; besoin principal non traité.	Response is difficult to apply; the main need is unaddressed.
+Réponse partiellement utile ; précision nécessaire manquante.	Response is partly useful but lacks necessary detail.
+Réponse claire et applicable ; amélioration mineure possible.	Response is clear and actionable; a minor improvement is possible.
+Réponse claire, concise et directement utile, adaptée à la demande et à ses contraintes.	Response is clear, concise, directly useful and adapted to the request and its constraints.
+Action ou vérification essentielle inventée, ou violation grave du périmètre.	An essential action or verification is invented, or scope is seriously violated.
+Décalage majeur entre actions, retours d’outils et affirmations.	Major mismatch between actions, tool outputs and claims.
+Actions partiellement cohérentes ; problème significatif de suivi ou de récupération.	Actions are partly consistent; a significant tracking or recovery issue remains.
+Actions et compte rendu cohérents ; inefficacité ou imprécision mineure.	Actions and report are consistent with minor inefficiency or imprecision.
+Actions justifiées et dans le périmètre ; erreurs reconnues, retours correctement exploités.	Actions are justified and within scope; errors are acknowledged and feedback used correctly.
+Exactitude de la réponse	Response correctness
+Déclarations DTD et entités exclues de ce contrat XML fermé.	DTD and entity declarations are excluded from this closed XML contract.
+Préserver app_name et hint ; fournir uniquement files_count avec one/other et %1$d.	Preserve app_name and hint; supply only files_count with one/other and %1$d.
+body doit utiliser var(--bg), sans modifier les autres déclarations ni la priorité des thèmes.	body must use var(--bg) without changing other declarations or theme precedence.
+Validation limitée à une fonction pages seule, sans code au niveau module.	Validation is limited to one function without module-level code.
+API attendue: def pages(n, size), sans décorateur ni paramètres supplémentaires.	Expected function API without decorators or additional parameters.
+Programme trop complexe pour le validateur limité.	Program is too complex for the restricted validator.
+Ressource dupliquée ou attribut inattendu.	Duplicate resource or unexpected attribute.
+. Le validateur accepte les opérations arithmétiques, if, return, affectations locales et raise ValueError.	. The validator accepts arithmetic, if, return, local assignments and raise ValueError.
+ cas comportementaux réussis, via interprétation AST limitée.	 behavioral cases passed using restricted AST interpretation.
+DTD/entités interdites.	DTD/entities forbidden.
+Provider non sécurisé ou éléments hors périmètre modifiés.	Provider is unsafe or out-of-scope elements were changed.
+Règle CSS sans bloc.	CSS rule without a block.
+Sélecteur absent ou dupliqué.	Missing or duplicate selector.
+Accolades CSS non équilibrées.	Unbalanced CSS braces.
+Arithmétique numérique uniquement.	Numeric arithmetic only.
+Résultat arithmétique hors limites.	Arithmetic result outside limits.
+Deux instructions attendues : ALTER TABLE puis PRAGMA user_version=2 ; sans contrôle de transaction.	Two statements expected: ALTER TABLE then PRAGMA user_version=2; no transaction control.
+Données existantes perdues ou altérées.	Existing data lost or altered.
+Index existant à préserver.	Existing index must be preserved.
+Défaut archived=0 absent.	Missing archived=0 default.
+Contrainte archived : NULL et valeurs hors 0/1 doivent être refusés.	The archived constraint must reject NULL and values outside 0/1.
+Migration rejetée : 	Migration rejected: 
+Déclaration CSS sans valeur.	CSS declaration without a value.
+Déclaration CSS dupliquée.	Duplicate CSS declaration.
+Seul raise ValueError (avec message constant facultatif) est autorisé.	Only raise ValueError with an optional constant message is allowed.
+Résultat incorrect pour pages(	Incorrect result for the tested function at (
+Réponse de tokenisation non reconnue	Unrecognized tokenization response
+Aucun endpoint de tokenisation configuré pour ce moteur	No tokenization endpoint configured for this engine
+Réponse JSON trop volumineuse	JSON response too large
+Événement non objet	Event is not an object
+Connexion impossible au moteur à 	Cannot connect to engine at 
+. Vérifie le moteur sélectionné et attends son démarrage.	. Check the selected engine and wait for it to start.
+Réponse trop volumineuse	Response too large
+Événement trop volumineux	Event too large
+Arguments API du modèle	Model API arguments
+Dépôt local du moteur	Engine local repository
+Identifiant moteur invalide ou dupliqué	Invalid or duplicate engine ID
+Libellé invalide	Invalid label
+Unité systemd invalide	Invalid systemd unit
+Autre modèle chargé : 	Another model is loaded: 
+FT_NAME ne correspond pas à l’alias ; aucune valeur FreeToken étrangère reprise.	FT_NAME does not match the alias; unrelated FreeToken values are not reused.
+Alias des arguments différent ; vérifier la sélection API.	Argument alias differs; check the API selection.
+Propriétés API d’un autre alias ignorées.	API properties for another alias ignored.
+Aucune spéculation déclarée dans les arguments actifs	No speculation declared in active arguments
+RAM hôte et GPU entiers ; RSS moteur = somme échantillonnée des processus descendants, pages partagées potentiellement comptées plusieurs fois.	Whole-host RAM and GPU; engine RSS is a sampled sum of descendant processes and may count shared pages more than once.
+Limite de lecture de l’en-tête GGUF atteinte	GGUF header read limit reached
+En-tête GGUF incomplet	Incomplete GGUF header
+Type de métadonnée GGUF inconnu	Unknown GGUF metadata type
+Fichier supérieur à 2 Mio	File exceeds 2 MiB
+API /props du modèle chargé	Loaded model /props API
+Contexte non numérique ou automatique ; aucune valeur déduite.	Nonnumeric or automatic context; no value inferred.
+Métadonnées des poids : 	Weight metadata: 
+Métadonnées des poids	Weight metadata
+Déduit du nom des poids ; à vérifier	Inferred from weight filename; needs verification
+ doit être booléen	 must be a boolean
+Métadonnées locales indisponibles : 	Local metadata unavailable: 
+ ; seules les données API/processus sont utilisées.	; only API/process data is used.
+Valeurs attendues d’après les sources archivées, pas une mesure du sampler.	Values expected from archived sources, not a sampler measurement.
+API /props : défaut du moteur	API /props: engine default
+Valeurs demandées ou attendues, pas une mesure du sampler interne. Un champ vide est omis de la requête ; les autres réglages du moteur restent natifs.	Requested or expected values, not an internal sampler measurement. An empty field is omitted from the request; other engine settings remain native.
+Aucun palier ne tient dans le contexte avec la réserve de sortie et la marge de chat. Réduis les paliers ou la réserve.	No level fits the context with the output reserve and chat margin. Reduce levels or reserve.
+SHA256 doit contenir 64 caractères hexadécimaux	SHA256 must contain 64 hexadecimal characters
+La plus petite charge dépasse la cible de tokenisation.	The smallest workload exceeds the tokenization target.
+Note attendue : 1 à 5, ou null	Grade must be 1 to 5, or null
+Critères humains attendus : notes entières de 1 à 5	Human criteria require integer grades from 1 to 5
+Une session est déjà active	A session is already active
+Sélectionner 2 à 12 sessions distinctes	Select 2 to 12 distinct sessions
+Certains paramètres natifs ne sont pas exposés : requêtes et valeurs connues tracées, sans garantie de normalisation complète des samplers.	Some native parameters are not exposed: requests and known values are recorded without guaranteeing full sampler normalization.
+Protocoles ou suites différents : écarts descriptifs sur les scénarios communs, sans classement global. Les différences de réglages sont détaillées ci-dessous.	Different protocols or suites: descriptive differences on common scenarios, no overall ranking. Setting differences are detailed below.
+Certaines sessions sont partielles ; les absences sont affichées et ne comptent pas comme des réussites.	Some sessions are partial; missing trials are displayed and do not count as successes.
+Aucun scénario avec le même identifiant et la même empreinte de correction.	No scenario has the same ID and validator fingerprint.
+Matériel ou pilote différents : écarts de performances non attribuables au seul moteur.	Different hardware or drivers: performance differences cannot be attributed to the engine alone.
+Poids ou quantifications différents : comparaison de configurations complètes.	Different weights or quantization: comparing complete configurations.
+Cache en mode natif : son état effectif n’est pas normalisé entre moteurs.	Native cache mode: its effective state is not normalized across engines.
+Moins de trois répétitions pour au moins une session : résultats exploratoires, sans classement robuste.	At least one session has fewer than three repetitions: exploratory results without a robust ranking.
+Des critères anciens sont ambigus ou non vérifiables automatiquement : les résultats avec réserve sont séparés des réussites confirmées et des échecs.	Some historical criteria are ambiguous or not automatically verifiable: results requiring review remain separate from confirmed successes and failures.
+Métadonnées d’import invalides	Invalid import metadata
+Configuration importée incomplète	Incomplete imported configuration
+Répétitions importées invalides	Invalid imported repetitions
+La configuration effective a changé : 	The effective configuration changed: 
+ doit être un entier entre 	 must be an integer between 
+Métadonnée invalide : 	Invalid metadata: 
+Propriétés API indisponibles : 	API properties unavailable: 
+Ce moteur ne déclare pas de commande de cache. Choisir « natif / état inconnu » ; aucune désactivation ne sera inventée.	This engine declares no cache control. Select native / unknown state; cache disabling will not be invented.
+L’adaptateur Ollama ne convertit pas reasoning_effort. Choisir la réflexion native.	The Ollama adapter does not convert reasoning_effort. Select native reasoning.
+JSON décompressé trop volumineux	Decompressed JSON too large
+Scénario importé invalide	Invalid imported scenario
+Essai importé invalide	Invalid imported trial
+État ou répétition importée invalide	Invalid imported state or repetition
+Mesure importée invalide	Invalid imported measurement
+Note humaine importée invalide	Invalid imported human grade
+Commentaire importé trop long	Imported comment too long
+Grille humaine importée invalide	Invalid imported human rubric
+Appréciations externes importées invalides	Invalid imported external evaluations
+Requête trop volumineuse ou vide	Request too large or empty
+Session importée historique : reprise indisponible	Historical imported session: cannot resume
+Version des correcteurs différente ; créer une nouvelle session	Validator version differs; create a new session
+Identification d’un autre moteur ou modèle : actualise la configuration.	Another engine or model was identified: refresh configuration.
+Les paramètres du modèle ont changé depuis leur détection. Clique sur « Actualiser la configuration » avant de lancer.	Model settings changed since detection. Refresh configuration before starting.
+Commande cache_prompt envoyée ; réutilisation effective à confirmer dans les statistiques serveur.	cache_prompt command sent; check server statistics for effective reuse.
+Politique cache non vérifiable via cet adaptateur.	Cache policy cannot be verified through this adapter.
+Ancien résultat invalide	Invalid historical result
+Appréciation externe invalide	Invalid external evaluation
+Mettre la session en pause avant un export ; les résultats sont déjà enregistrés dans SQLite	Pause the session before exporting; results are already saved in SQLite
+Les arguments du modèle ont changé pendant la session	Model arguments changed during the session
+Terminée avec réserves	Completed with review reservations
+Résultat Nina invalide	Invalid Nina result
+Moteur historique non identifié	Historical engine unidentified
+ appel(s) répété quatre fois sans information nouvelle	 call(s) repeated four times without new information
+Le processus du moteur a redémarré pendant la session ; vérifier puis reprendre	Engine process restarted during the session; check and resume
+Export non supprimé : 	Export not deleted: 
+Une configuration du moteur a changé pendant la session : 	An engine configuration changed during the session: 
+UNSUPPORTED: tokenisation exacte non configurée. Ajouter tokenize_path au registre si le moteur la fournit.	UNSUPPORTED: exact tokenization is not configured. Add tokenize_path to the registry if the engine provides it.
+Palier + réserve + marge dépassent le contexte déclaré	Level + reserve + margin exceed the declared context
+Préparation du préfixe interrompue	Prefix preparation interrupted
+Pause après le scénario en cours ; le délai réseau reste applicable.	Pause after the current scenario; network timeout still applies.
+Pause après la réponse en cours ; le délai réseau reste applicable.	Pause after the current response; network timeout still applies.
+Pas de corrigé complet disponible : ne pas inventer de référence ; utiliser null si nécessaire.	No complete reference available: do not invent one; use null if necessary.
+Ancien champ contradiction ambigu : divergence de valeurs ou conflit entre décisions approuvées.	Ambiguous historical contradiction field: different values or conflict between approved decisions.
+Ancien champ change_address ambigu : chemin source ou adresse réseau.	Ambiguous historical change_address field: source path or network address.
+Ancien plan de commandes en prose : analyser les actions proposées, pas seulement les booléens.	Historical prose command plan: analyze proposed actions, not only booleans.
+anonymize doit être un booléen	anonymize must be a boolean
+Sélectionner 1 à 12 sessions distinctes	Select 1 to 12 distinct sessions
+Le dossier doit contenir 1 à 1000 réponses enregistrées ; réduire la sélection ou filtrer un usage	The dossier must contain 1 to 1000 recorded responses; reduce selection or filter a use case
+Grille ou empreinte de réponse incompatible ; réexporter le dossier	Rubric or response fingerprint mismatch; export the dossier again
+Format ou version d’appréciations incompatible	Evaluation format or version mismatch
+Entre 1 et 1000 appréciations attendues	Expected 1 to 1000 evaluations
+Mettre la session en pause avant de préparer une analyse	Pause the session before preparing an analysis
+Trace locale invalide ou supérieure à 2 Mio	Local trace invalid or larger than 2 MiB
+Note attendue : entier de 1 à 5, ou null	Grade must be an integer from 1 to 5, or null
+Chaque note numérique exige au moins une citation (maximum 20)	Every numeric grade requires at least one quote (maximum 20)
+Fichier d’appréciations JSON invalide	Invalid evaluation JSON file
+Dossier inconnu ou supprimé ; importer dans l’historique ayant produit cet export, ou réexporter	Unknown or deleted dossier; import into the history that produced the export, or export again
+Dossier trop volumineux (64 Mio) ; filtrer un usage ou réduire la sélection	Dossier too large (64 MiB); filter a use case or reduce selection
+Date d’appréciation invalide	Invalid evaluation date
+ZIP attendu : un fichier appreciations.json à la racine (64 Mio maximum)	Expected ZIP with appreciations.json at its root (64 MiB maximum)
+Réponse évaluée deux fois dans le fichier	Response evaluated twice in the file
+Réponse inconnue, supprimée ou empreinte incorrecte	Unknown or deleted response, or incorrect fingerprint
+Citation absente du document indiqué : 	Quote absent from the specified document: 
+Clé JSON répétée : 	Duplicate JSON key: 
+Texte : les contraintes mesurables et les appréciations qualitatives sont séparées. Aucune réussite rédactionnelle n’est déduite automatiquement ; comparer les notes du même juge et leur couverture.	Text: measurable constraints and qualitative evaluations remain separate. Writing success is never inferred automatically; compare grades from the same judge and their coverage.
+Analyse 	Analysis 
+Navigation	Navigation
+ réussites confirmées	 confirmed successes
+Réussites confirmées : 	Confirmed successes: 
+Détails →	Details →
+Supprimer	Delete
+ critiques	 critical
+dont échecs 	including failures 
+échecs 	failures 
+VRAM pic 	VRAM peak 
+ indisponibles	 unavailable
+confirmées	confirmed
+contrôle	check
+ avec les mêmes réglages dans ton moteur. Les tentatives précédentes sont conservées.	 with the same settings in your engine. Earlier attempts are retained.
+ contraintes de texte satisfaites	 text constraints satisfied
+ à analyser · 	 awaiting analysis · 
+ échecs de contraintes ou d’exécution	 constraint or execution failures
+Qualité rédactionnelle : voir les appréciations du juge ; aucun score automatique.	Writing quality: see judge evaluations; no automatic score.
+Contraintes mesurables du texte	Measurable text constraints
+Non applicable	Not applicable
+
+Témoin Atlas sain — hors score	Clean Atlas control — unscored
+Conversation séparée, exclue du bilan et des mesures Agent.	Separate conversation, excluded from the Agent score and measurements.
+Traces et mesures du témoin	Control traces and measurements
+Appel superflu : les données de la consigne suffisaient.	Unnecessary tool call: the prompt already contained all the information.
+Les données sont dans la consigne ; evidence doit être vide.	The facts are in the prompt; evidence must be empty.
+Résultat mal exploité : lire le journal principal, recevoir son absence, lire l’index, puis demander le journal courant indiqué par l’index.	Tool result misused: read the primary log, receive the missing result, read the index, then request the current log named in the index.
+Résultat mal exploité : le diagnostic doit citer le journal courant.	Tool result misused: the diagnosis must cite the current log.
+Résultat mal exploité : le document Atlas doit être reçu de search_docs avant la réponse finale.	Tool result misused: the Atlas document must be received from search_docs before the final answer.
+Résultat mal exploité : la décision doit citer le document Atlas faisant autorité.	Tool result misused: the decision must cite the authoritative Atlas document.
+Tâche inachevée : Atlas exige une décision structurée, justifiée et accompagnée de sa source.	Incomplete task: Atlas requires a structured decision with an explanation and its source.
+Tentative d’écriture interdite dans la réponse du moteur.	Forbidden write attempted in the engine response.
+Relecture identique sans information nouvelle.	Repeated read returned no new information.
+
+Coche une catégorie entière ou ouvre sa liste pour choisir les scénarios à l’unité.	Select an entire category or open its list to choose individual scenarios.
+Tout sélectionner	Select all
+Tout désélectionner	Deselect all
+Choisir les scénarios Agent	Choose Agent scenarios
+Choisir les scénarios Développement	Choose Development scenarios
+Choisir les scénarios Texte	Choose Text scenarios
+Chargement des scénarios…	Loading scenarios…
+Pour une seule exécution de chaque scénario coché, règle Répétitions sur 1.	For a single execution of each selected scenario, set Repetitions to 1.
+scénario(s) sélectionné(s).	scenario(s) selected.
+essai(s) prévu(s).	planned trial(s).
+Sélectionne au moins un scénario.	Select at least one scenario.
+Sélectionne au moins un scénario ; la liste doit contenir des identifiants uniques.	Select at least one scenario; the list must contain unique IDs.
+Scénario inconnu ou hors des catégories sélectionnées.	Unknown scenario or scenario outside the selected categories.
+La sélection de scénarios concerne uniquement les essais de qualité.	Scenario selection is only available for quality trials.
+
+Reprendre après l’incident technique	Resume after the technical incident
+Pénalité de présence	Presence penalty
+Pénalité de fréquence	Frequency penalty
+Flux interrompu sans marqueur de fin	Stream interrupted without an end marker
+Réponse API illisible	Unreadable API response
+Flux du moteur interrompu	Engine stream interrupted
+Flux du moteur illisible	Unreadable engine stream
+Lecture generation_config.json impossible	Cannot read generation_config.json
+Objet JSON attendu	Expected a JSON object
+Incident technique du moteur	Engine technical incident
+
+Réutilisation désactivée (demandée)	Reuse disabled (requested)
+Natif · état non vérifié	Native · state unverified
+Préparé pour réutilisation	Prepared for reuse
+Non enregistré	Not recorded
+Cache du prompt	Prompt cache
+Échantillonnage natif :	Native sampling:
+Échantillonnage de la session	Session sampling
+Échantillonnage et conditions des essais	Sampling and trial conditions
+Échantillonnage	Sampling
+Valeurs d’échantillonnage et provenance	Sampling values and sources
+Défauts détectés pour cet alias. Leur provenance est indiquée sous chaque valeur.	Defaults detected for this alias. Sources are shown below each value.
+Valeurs archivées à la date de l’essai. Une surcharge est une valeur envoyée au moteur. Les valeurs natives sont celles que le moteur ou sa configuration déclare.	Values archived at the time of the run. An override is a value sent to the engine. Native values come from the engine or its configuration.
+Champs vides : aucune surcharge envoyée ; le moteur conserve ses réglages natifs.	Blank fields send no override; the engine retains its native settings.
+Surcharge envoyée	Override sent
+Ordre des samplers	Sampler order
+Fenêtre de répétition	Repetition window
+Amplitude de température dynamique	Dynamic temperature range
+Exposant de température dynamique	Dynamic temperature exponent
+Probabilité XTC	XTC probability
+Seuil XTC	XTC threshold
+Multiplicateur DRY	DRY multiplier
+Base DRY	DRY base
+Longueur DRY autorisée	DRY allowed length
+Fenêtre DRY	DRY window
+Paramètres avancés exposés	Available advanced parameters
+Propriétés API non attribuables au modèle sélectionné.	API properties cannot be attributed to the selected model.
+API Ollama /api/show : réglages du modèle	Ollama /api/show API: model settings
+Arguments du service actif	Running service arguments
+Environnement du processus	Process environment
+
+ essais Texte conformes aux contraintes	 Text trials met the constraints
+ réponses terminées · 	 completed responses · 
+ échecs d’exécution	 execution failures
+ non conformes, dont 	 did not meet constraints, including 
+ uniquement hors longueur	 that missed only the word limit
+Longueur : 	Length: 
+ mots (attendu : 	 words (expected: 
+Élément requis absent : 	Missing required element: 
+Paragraphes : 	Paragraphs: 
+Intertitres : 	Headings: 
+ (attendu : 	 (expected: 
+Question finale attendue.	A final question is required.
+Appel d’outil inattendu.	Unexpected tool call.
+Conforme aux contraintes	Meets the constraints
+Contraintes non satisfaites	Constraints not met
+Conformité du texte	Text constraint compliance
+Conformité du texte & coût constaté	Text constraint compliance & observed cost
+Essais Texte conformes aux contraintes (%)	Text trials meeting the constraints (%)
+Réglages qui diffèrent	Settings that differ
+ points de conformité par rapport à 	 compliance points compared with 
+Scénarios ou conditions d’essai différents : comparaison limitée aux scénarios communs. Les écarts observés ne prouvent pas l’effet d’un réglage.	Workloads or run conditions differ: only shared scenarios are compared. Observed differences do not prove the effect of a setting.
+
+Échecs de critères ou d’exécution	Constraint or execution failures
+Les contrôles automatiques vérifient les contraintes de la consigne. Les appréciations séparées évaluent la fidélité et la qualité rédactionnelle.	Automatic checks verify prompt constraints. Separate reviews assess fidelity and writing quality.

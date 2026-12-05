@@ -1,0 +1,19 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# Local benchmark state and exports
+application.lock
+*.sqlite3*
+engines.json
+exports/
+*.zip
+dossier.json
+appreciations*.json
+*.log
+
+# Local credentials and model weights
+.env
+.env.*
+*.gguf
