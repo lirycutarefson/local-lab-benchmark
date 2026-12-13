@@ -8,7 +8,7 @@ import collections
 from contextlib import contextmanager
 import csv
 import datetime as dt
-import fcntl
+import errno
 import hashlib
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import io
@@ -33,10 +33,11 @@ import suite
 import quality
 import external_quality
 import local_judge
+from portable import DATABASE, PREFERENCES, REGISTRY, backup_workspace, default_data_dir, external_environment, read_language, restore_workspace, workspace_lock, write_json
 from protocol import Client, ProtocolError, EngineIncident, ConnectionFailure, metrics, throughput, number
 from system_info import DEFAULT_ENGINES, check_model, exclusive, identify_model, runtime_info, meminfo, redact, run, snapshot, Sampler, state, validate_engines, inspect_model, model_names, sampling_values, props_sampling, SAMPLING_CORE, argument_options
 
-VERSION='1.8.5'
+VERSION='1.9.0'
 ROOT=Path(__file__).resolve().parent
 MAX_UPLOAD=64*1024*1024
 
@@ -47,7 +48,7 @@ def uid(): return secrets.token_hex(12)
 class Store:
     def __init__(self,folder):
         self.folder=Path(folder).expanduser().resolve(); self.folder.mkdir(parents=True,exist_ok=True)
-        self.path=self.folder/'history.sqlite3'
+        self.path=self.folder/DATABASE
         if self.path.is_file():
             with sqlite3.connect(self.path) as old:
                 columns={r[1] for r in old.execute('PRAGMA table_info(reviews)')}
@@ -377,7 +378,13 @@ def make_config(engine,model,entry,snap,user):
         p=Path(path)
         try: st=p.stat(); artifacts.append(dict(path=str(p),size=st.st_size,mtime_ns=st.st_mtime_ns,type='directory' if p.is_dir() else 'file'))
         except OSError: artifacts.append(dict(path=path,missing=True))
-    cpu=next((x.split(':',1)[1].strip() for x in Path('/proc/cpuinfo').read_text().splitlines() if x.startswith('model name')),None) if Path('/proc/cpuinfo').exists() else None
+    cpu=None
+    if snap.get('telemetry_scope')!='remote':
+        if sys.platform.startswith('linux'):
+            try: cpu=next((x.split(':',1)[1].strip() for x in Path('/proc/cpuinfo').read_text().splitlines() if x.startswith('model name')),None)
+            except OSError: pass
+        else:
+            cpu=snap.get('cpu')
     descriptive={k:v for k,v in user.items() if k not in ['label','notes']}
     stable_props={k:v for k,v in (snap.get('server_props') or {}).items() if k in ['build_info','model_path','model_alias','model_meta','default_generation_settings','total_slots','chat_template']}
     identity=redact(dict(engine=engine,model=model,engine_commit=snap.get('git_commit'),engine_dirty=snap.get('git_dirty'),engine_version=snap.get('engine_version'),model_args=argv,
@@ -517,9 +524,11 @@ def comparison_totals(sessions,maps,rows,keys,measures,histories):
 
 class Application:
     def __init__(self,folder):
-        self.store=Store(folder); self.config_path=self.store.folder/'engines.json'
+        self.store=Store(folder); self.config_path=self.store.folder/REGISTRY
+        self.preferences_path=self.store.folder/PREFERENCES
+        self.language=read_language(self.preferences_path)
         if not self.config_path.exists(): self.write_engines(DEFAULT_ENGINES)
-        self.engines=validate_engines(json.loads(self.config_path.read_text()))
+        self.engines=validate_engines(json.loads(self.config_path.read_text(encoding='utf-8-sig')))
         self.lock=threading.Lock(); self.history_lock=threading.RLock(); self.cancel=threading.Event(); self.active=None; self.progress={}; self.thread=None
         self.judge=local_judge.LocalJudge(self)
 
@@ -543,8 +552,14 @@ class Application:
 
     def write_engines(self,engines):
         validate_engines(engines)
-        temp=self.config_path.with_suffix('.json.tmp'); temp.write_text(json.dumps(engines,ensure_ascii=False,indent=2)+'\n'); temp.replace(self.config_path)
+        write_json(self.config_path,engines)
         self.engines=copy.deepcopy(engines)
+
+    def set_language(self,language):
+        if language not in ('fr','en'):raise ValueError('Langue invalide')
+        write_json(self.preferences_path,dict(language=language))
+        self.language=language
+        return dict(language=language)
 
     def engine(self,id_):
         for e in self.engines:
@@ -663,7 +678,7 @@ class Application:
                         if current_pid and current_pid!=str(pid): raise ValueError('Le processus du moteur a redémarré pendant la session ; vérifier puis reprendre')
                     for path,saved in data['metadata'].get('config_snapshots',{}).items():
                         p=Path(path)
-                        if not p.is_file() or p.stat().st_size>2*1024*1024 or redact(p.read_text(errors='replace'))!=saved:
+                        if not p.is_file() or p.stat().st_size>2*1024*1024 or redact(p.read_text(encoding='utf-8',errors='replace'))!=saved:
                             raise ValueError('Une configuration du moteur a changé pendant la session : '+path)
                     test=copy.deepcopy(original); context_info=None; auxiliary=[]
                     try:
@@ -679,10 +694,10 @@ class Application:
                             test['test_hash']=original['test_hash'];test['language']=settings.get('language','fr')
                         if settings['cache_policy']=='reuse':
                             prime(test,client,model,settings,auxiliary)
-                        sampler=Sampler(pid).start()
+                        sampler=Sampler(pid).start() if data['metadata'].get('telemetry_scope')!='remote' else None
                         effective={**settings,'max_tokens':settings['context_output_reserve']} if data['kind']=='context' else settings
                         try: result=execute(test,client,model,effective)
-                        finally: telemetry=sampler.finish()
+                        finally: telemetry=sampler.finish() if sampler else dict(scope='remote',peaks={},samples=[])
                         result['telemetry']=telemetry
                         if context_info: result['context']=context_info
                     except Exception as exc:
@@ -1019,7 +1034,7 @@ class Handler(BaseHTTPRequestHandler):
             if path in assets:
                 mime={'/':'text/html; charset=utf-8','/app.js':'text/javascript; charset=utf-8','/style.css':'text/css; charset=utf-8'}[path]
                 raw=(ROOT/'web'/assets[path]).read_text(encoding='utf-8')
-                language=query.get('lang',['fr'])[0]
+                language=query.get('lang',[app.language])[0]
                 if language=='en' and path!='/style.css':
                     raw=translate(raw)
                     if path=='/':raw=raw.replace('lang="fr"','lang="en"').replace('/app.js"','/app.js?lang=en"')
@@ -1042,6 +1057,7 @@ class Handler(BaseHTTPRequestHandler):
             if not isinstance(body,dict): raise ValueError('Objet JSON requis')
             path=urllib.parse.urlparse(self.path).path
             if path=='/api/discover': result=app.discover(body['engine_id'])
+            elif path=='/api/preferences': result=app.set_language(body['language'])
             elif path=='/api/identify': result=app.identify(body['engine_id'],body['model'])
             elif path=='/api/start': result=app.start(body)
             elif path=='/api/resume': result=app.start(body,body['run_id'])
@@ -1075,33 +1091,72 @@ class Handler(BaseHTTPRequestHandler):
 
 def main():
     p=argparse.ArgumentParser(description=__doc__)
-    p.add_argument('--data-dir',default=str(Path.home()/'.local/share/local-lab-benchmark')); p.add_argument('--port',type=int,default=8790); p.add_argument('--open',action='store_true'); p.add_argument('--check',action='store_true',help='Valider la suite et la configuration sans contacter les moteurs')
-    p.add_argument('--language',choices=['fr','en'],default='fr',help='Interface language / langue de l’interface')
-    p.add_argument('--import-file',help='Importer un ZIP ou JSON historique puis quitter')
+    p.add_argument('--data-dir',type=Path,help='Data folder / dossier de données')
+    p.add_argument('--portable',action='store_true',help='Use the data folder beside the launcher / utiliser le dossier data à côté du lanceur')
+    p.add_argument('--port',type=int,help='HTTP port (0 = automatic) / port HTTP (0 = automatique)')
+    browser=p.add_mutually_exclusive_group()
+    browser.add_argument('--open',dest='open_browser',action='store_true',default=None)
+    browser.add_argument('--no-open',dest='open_browser',action='store_false')
+    p.add_argument('--language',choices=['fr','en'],help='Interface language / langue de l’interface')
+    action=p.add_mutually_exclusive_group()
+    action.add_argument('--check',action='store_true',help='Validate without an engine / valider sans contacter les moteurs')
+    action.add_argument('--import-file',type=Path,help='Import a session ZIP or JSON / importer un essai ZIP ou JSON')
+    action.add_argument('--backup',type=Path,metavar='ZIP',help='Back up the data folder / sauvegarder le dossier de données')
+    action.add_argument('--restore',type=Path,metavar='ZIP',help='Restore a backup into a fresh data folder / restaurer dans un dossier de données neuf')
     args=p.parse_args()
-    if not 1024<=args.port<=65535: p.error('Port entre 1024 et 65535 requis')
-    folder=Path(args.data_dir).expanduser(); folder.mkdir(parents=True,exist_ok=True)
-    lock=(folder/'application.lock').open('a')
-    try: fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
-    except BlockingIOError: raise SystemExit('Local Lab Benchmark est déjà lancé sur ce dossier de données')
+    if args.port is not None and args.port!=0 and not 1024<=args.port<=65535:p.error('Port : 0 ou 1024–65535 / 0 or 1024–65535')
+    folder=(args.data_dir or default_data_dir(args.portable)).expanduser().resolve()
+    with workspace_lock(folder):
+        run_application(folder,args)
+
+
+def run_application(folder,args):
+    if args.backup:
+        backup_workspace(folder,args.backup.expanduser())
+        print(f'Sauvegarde / Backup : {args.backup}')
+        return
+    if args.restore:
+        restore_workspace(folder,args.restore.expanduser(),validate_engines)
+        print(f'Données restaurées / Restored data : {folder}')
+        return
     app=Application(folder)
+    language=args.language or app.language
     if args.check:
         tests=suite.suite(); assert len(tests)==30 and len({t['id'] for t in tests})==30
-        print(f'Local Lab Benchmark {VERSION}: {len(tests)} scenarios, {len(app.engines)} engines. Valid configuration.' if args.language=='en' else f'Local Lab Benchmark {VERSION} : {len(tests)} scénarios, {len(app.engines)} moteurs. Configuration valide.'); return
+        print(f'Local Lab Benchmark {VERSION}: {len(tests)} scenarios, {len(app.engines)} engines. Valid configuration.' if language=='en' else f'Local Lab Benchmark {VERSION} : {len(tests)} scénarios, {len(app.engines)} moteurs. Configuration valide.'); return
     if args.import_file:
-        path=Path(args.import_file); print(encoded(import_history(app.store,path.read_bytes(),path.name))); return
-    server=Server(('127.0.0.1',args.port),app); url=f'http://127.0.0.1:{args.port}/?lang={args.language}'
-    print(f'Local Lab Benchmark {VERSION}\nInterface: {url}\nData: {app.store.folder}\nCtrl+C to stop.' if args.language=='en' else f'Local Lab Benchmark {VERSION}\nInterface : {url}\nDonnées : {app.store.folder}\nCtrl+C pour arrêter.',flush=True)
-    if args.open: webbrowser.open(url)
-    try: server.serve_forever()
+        path=args.import_file.expanduser(); print(encoded(import_history(app.store,path.read_bytes(),path.name))); return
+    bundled=getattr(sys,'frozen',False)
+    try:
+        server=Server(('127.0.0.1',8790 if args.port is None else args.port),app)
+    except OSError as exc:
+        if not (bundled or args.portable) or args.port is not None or exc.errno not in (errno.EADDRINUSE,10048):
+            raise
+        server=Server(('127.0.0.1',0),app)
+    url=f'http://127.0.0.1:{server.server_port}/?lang={language}'
+    print(f'Local Lab Benchmark {VERSION}\nInterface: {url}\nData: {app.store.folder}\nCtrl+C to stop.' if language=='en' else f'Local Lab Benchmark {VERSION}\nInterface : {url}\nDonnées : {app.store.folder}\nCtrl+C pour arrêter.',flush=True)
+    try:
+        should_open=args.open_browser if args.open_browser is not None else (bundled or args.portable)
+        if should_open:
+            # No request or sampler threads have started yet.
+            previous=os.environ.get('LD_LIBRARY_PATH')
+            launch_path=external_environment().get('LD_LIBRARY_PATH')
+            if launch_path is None:os.environ.pop('LD_LIBRARY_PATH',None)
+            else:os.environ['LD_LIBRARY_PATH']=launch_path
+            try:webbrowser.open(url)
+            except (OSError,webbrowser.Error):pass # The URL is printed even without a browser.
+            finally:
+                if previous is None:os.environ.pop('LD_LIBRARY_PATH',None)
+                else:os.environ['LD_LIBRARY_PATH']=previous
+        server.serve_forever()
     except KeyboardInterrupt:
-        print('\nStop requested. Completed trials are retained.' if args.language=='en' else '\nArrêt demandé. Les essais terminés sont conservés.'); app.cancel.set(); app.judge.stop.set()
+        print('\nStop requested. Completed trials are retained.' if language=='en' else '\nArrêt demandé. Les essais terminés sont conservés.'); app.cancel.set(); app.judge.stop.set()
     finally:
         server.server_close()
         if app.active: app.store.update_run(app.active,'paused')
 
 if __name__=='__main__':
     try: main()
-    except (OSError,ValueError) as exc: raise SystemExit('Erreur : '+str(exc))
+    except (OSError,ValueError,sqlite3.Error,zipfile.BadZipFile) as exc: raise SystemExit('Erreur / Error : '+str(exc))
 
 

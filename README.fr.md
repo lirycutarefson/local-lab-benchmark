@@ -6,7 +6,51 @@ appréciations qualitatives distinctes.
 
 [Documentation complète en anglais](README.md)
 
-## Installation et reprise de l’existant
+## Lancer l’édition portable
+
+Télécharger l’archive de son système depuis les [versions GitHub](https://github.com/lirycutarefson/local-lab-benchmark/releases),
+puis l’extraire en entier dans un dossier accessible en écriture. Python est
+inclus ; aucun installateur ou droit administrateur n’est requis.
+
+| Système | Lancement |
+|---|---|
+| Linux x86‑64 (glibc 2.35+, par ex. Ubuntu 22.04) | Exécuter `./local-lab-benchmark` |
+| Windows x86‑64 | Double-cliquer sur `local-lab-benchmark.exe` |
+| macOS 15+ sur Apple Silicon | Ouvrir `Local Lab Benchmark.command` dans Terminal |
+
+L’interface s’ouvre dans le navigateur. Garder la fenêtre du lanceur ouverte et
+faire Ctrl+C pour arrêter LLB. Si le port 8790 est occupé, le lanceur portable
+choisit un autre port local et affiche l’adresse. `--port PORT` impose un port ;
+`--no-open` laisse ouvrir le navigateur manuellement. Les archives de développement
+générées dans Actions ne sont ni signées ni notariées pour une diffusion publique.
+
+### Transférer ses données ou reprendre l’historique existant
+
+L’édition portable enregistre SQLite, le registre des moteurs et la langue dans
+`data/`, à côté du lanceur. Arrêter LLB, puis utiliser le lanceur propre à chaque
+machine (sous Windows, `.\local-lab-benchmark.exe` dans PowerShell ; sur macOS,
+utiliser le binaire `./local-lab-benchmark` pour ces commandes) :
+
+```bash
+./local-lab-benchmark --backup sauvegarde-llb.zip
+./local-lab-benchmark --restore sauvegarde-llb.zip
+```
+
+La restauration exige un dossier neuf et n’écrase jamais un historique existant.
+`--data-dir DOSSIER` permet d’en choisir un autre. La sauvegarde contient les
+essais, leurs appréciations, le registre et la langue. Les ZIP individuels
+peuvent être régénérés depuis l’historique. La sauvegarde peut contenir des
+réponses, traces et chemins privés. Garder les données sur un disque local et
+arrêter LLB avant de copier le dossier entier ou de déplacer un support amovible.
+Sur l’autre machine, adapter les chemins et adresses du registre et définir les
+variables des éventuelles clés API. Pour reprendre un essai en pause, sa
+configuration moteur d’origine peut rester nécessaire.
+
+Pour ouvrir la base 1.8.5 directement, arrêter l’ancienne instance et lancer
+l’édition portable avec `--data-dir /chemin/vers/les/données`. Sur GlassNux, ce
+chemin peut être `/data/IA/bench/glassnux`.
+
+## Installation classique sous Linux
 
 Fermer le bench, extraire l’archive, puis depuis son dossier :
 
@@ -26,13 +70,15 @@ configurés et les essais ; l’ancien lanceur n’est pas supprimé. Utiliser d
 le nouveau. Les variables LOCAL_LAB_APP_DIR et LOCAL_LAB_DATA_DIR permettent de
 choisir d’autres dossiers. Aucune configuration d’inférence n’est modifiée.
 
-Sans installation, sur Linux avec Python 3.10 ou ultérieur :
+Depuis les sources, sur Linux, Windows ou macOS avec Python 3.10 ou ultérieur
+(sous Windows, remplacer `python3` par `py -3`) :
 
 ```bash
 python3 bench.py --open
 ```
 
-Options : `--data-dir DOSSIER`, `--port PORT`, `--language fr|en`, `--check`.
+Options : `--data-dir DOSSIER`, `--portable` (données à côté des sources),
+`--port PORT`, `--language fr|en`, `--check`.
 L’interface utilise la boucle locale sur le port 8790 par défaut. Un seul processus
 peut utiliser un même dossier de données.
 
@@ -57,6 +103,11 @@ jamais directement dans le registre. Pour llama.cpp, tokenize_path et les comman
 de cache sont facultatifs et doivent correspondre aux capacités réelles du serveur.
 Les paramètres locaux non exposés restent inconnus ; ils ne reprennent pas ceux
 analysés pour un modèle précédent.
+
+La détection par API fonctionne sur les trois systèmes. Les détails systemd et
+les relevés de processus/RAM issus de `/proc` restent propres à Linux. Pour un
+moteur distant, LLB ne lui attribue pas la RAM ou le GPU de l’ordinateur client.
+Le juge natif llama.cpp reste connecté en boucle locale.
 
 ## Protocoles et limites
 

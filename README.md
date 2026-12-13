@@ -6,10 +6,28 @@ responses and tool traces, record performance, and import qualitative evaluation
 
 [Documentation française](README.fr.md)
 
-## Run
+## Run the portable edition
 
-Python 3.10+ on Linux, standard library only. No Python packages are required.
-Run from the root of the cloned or extracted source tree.
+Download the archive for your system from [GitHub Releases](https://github.com/lirycutarefson/local-lab-benchmark/releases)
+and extract the entire folder somewhere writable. Python is bundled; no
+installation or administrator account is required.
+
+| Platform | Start |
+|---|---|
+| Linux x86-64 (glibc 2.35+, e.g. Ubuntu 22.04) | Run `./local-lab-benchmark` |
+| Windows x86-64 | Double-click `local-lab-benchmark.exe` |
+| macOS 15+ on Apple Silicon | Open `Local Lab Benchmark.command` in Terminal |
+
+The browser opens automatically. The terminal prints the URL and the data
+folder; keep it open while using the app. Press Ctrl+C to stop. If port 8790 is
+already in use, the portable launcher selects another loopback port. Specify
+`--port PORT` to require a particular port, or `--no-open` to open the URL yourself.
+Development archives from Actions are not signed or notarized for public distribution.
+
+### Run from source
+
+Python 3.10+ on Linux, Windows or macOS; the app uses only the standard library.
+Run from the cloned or extracted source tree (`py -3` is the Windows launcher):
 
 ```bash
 python3 bench.py --open --language en
@@ -20,11 +38,40 @@ French/English. **New tasks follow the interface language.** Historical sessions
 retain their original language and content. Changing the display language does
 not translate model responses, source documents or evaluation quotations.
 
-Data defaults to `~/.local/share/local-lab-benchmark`. Select another location with
-`--data-dir PATH`; change the port with `--port PORT`. `--check` validates the
-catalogue and engine registry without contacting inference engines.
+Source defaults are `${XDG_DATA_HOME:-~/.local/share}/local-lab-benchmark` on Linux,
+`%LOCALAPPDATA%\Local Lab Benchmark` on Windows and
+`~/Library/Application Support/Local Lab Benchmark` on macOS. Use `--portable` to
+put data next to the source launcher or `--data-dir PATH` to choose another folder
+in any edition. `--check` validates the catalogue and engine registry without
+contacting inference engines.
 
-### Install or upgrade
+### Transfer the workspace or use an existing history
+
+The standalone package keeps SQLite history, the engine registry and the
+language preference in `data/` next to the launcher. Close LLB, then back up and
+restore using the launcher for each machine (on Windows, use
+`.\local-lab-benchmark.exe` in PowerShell; on macOS, use the bundled
+`./local-lab-benchmark`):
+
+```bash
+./local-lab-benchmark --backup llb-workspace.zip
+./local-lab-benchmark --restore llb-workspace.zip
+```
+
+Restore into a fresh `data/` directory, or pass `--data-dir PATH` to select a
+fresh location. Restoration never replaces an existing history. The backup
+contains the full history and evaluations, registry and language; individual
+session ZIPs can be regenerated from that history. It can contain private
+responses, traces and engine paths. Keep it on a writable local drive; close
+LLB before copying the whole data folder or moving it on removable storage.
+Update registry paths and addresses when moving to another machine and set any
+required API key environment variables there. In-progress sessions may require
+their original engine configuration to resume.
+
+To keep using an existing 1.8.5 database in place, close the old instance and
+start the portable launcher with `--data-dir /path/to/data`.
+
+### Install or upgrade on Linux
 
 Stop any running benchmark. From the source directory, run as your normal user:
 
@@ -81,6 +128,13 @@ Paths such as `preset`, `repo`, `service` and `environment_file` are optional lo
 metadata sources; use paths appropriate to your machine. Available INI values,
 API properties and process arguments are recorded with their provenance. Missing
 settings stay unknown rather than inheriting a previous model's values.
+
+Discovery and benchmark requests use the inference engine's HTTP API on
+every platform. Systemd and detailed process/RAM monitoring are Linux
+features; other systems keep measurements available from the API and host
+tools, such as `nvidia-smi` where installed. For a remote endpoint, LLB does not
+report the client's RAM or GPU as the engine's telemetry. The optional native
+llama.cpp judge still runs on a loopback endpoint.
 
 ## Three protocols, ten tasks each
 
@@ -271,6 +325,18 @@ Full exports may contain local paths, engine configurations and model responses.
 Review them before sharing, and keep your runtime data and credentials out of Git.
 
 ## Development checks
+
+The [Portable builds action](.github/workflows/portable.yml) builds and exercises
+an archive on each target system. A push of the corresponding version tag
+(for example `v1.9.0`) prepares a GitHub Release draft after all three archive
+tests pass. To reproduce a local build and its smoke test, use a standard
+CPython installation on the target system:
+
+```bash
+python -m pip install PyInstaller==6.22.0
+python scripts/build_portable.py
+python scripts/smoke_portable.py
+```
 
 ```bash
 python3 -m unittest discover -s tests

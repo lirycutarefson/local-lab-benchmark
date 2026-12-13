@@ -3,6 +3,7 @@ import ast
 import configparser
 import hashlib
 import http.client
+import ipaddress
 import json
 import math
 import os
@@ -11,9 +12,12 @@ import platform
 import re
 import shlex
 import subprocess
+import sys
 import threading
 import time
 import urllib.parse
+
+from portable import external_environment
 
 DEFAULT_ENGINES = [
     dict(id='openai-local',label='OpenAI-compatible API',base_url='http://127.0.0.1:8080/v1',adapter='openai',cache_prompt=False),
@@ -61,7 +65,7 @@ def model_names(entry):
 
 def run(argv,timeout=8):
     try:
-        p=subprocess.run(argv,capture_output=True,text=True,timeout=timeout)
+        p=subprocess.run(argv,capture_output=True,text=True,errors='replace',timeout=timeout,env=external_environment())
         return p.stdout.strip() if p.returncode==0 else None
     except (OSError,subprocess.TimeoutExpired): return None
 
@@ -116,7 +120,16 @@ def service_states(engines):
     states={n:run(['systemctl','--user','show','--property=ActiveState','--value',n],timeout=3) for n in names}
     return states
 
+def loopback_engine(engine):
+    host=urllib.parse.urlsplit(engine.get('base_url','')).hostname
+    try:return ipaddress.ip_address(host).is_loopback
+    except ValueError:return host=='localhost'
+
+def has_systemd_metadata(engine):
+    return sys.platform.startswith('linux') and loopback_engine(engine)
+
 def exclusive(engine,engines):
+    if not has_systemd_metadata(engine):return {}
     states=service_states(engines)
     busy=[n for n,s in states.items() if s in ['active','activating','reloading','deactivating']]
     selected=engine.get('service')
@@ -143,7 +156,7 @@ def runtime_info(engine):
     info=dict(argv=[],environment={},environment_files=[],preset=None,working_directory=engine.get('repo'))
     if engine.get('repo') and Path(engine['repo']).is_dir():info['engine_commit']=run(['git','-C',engine['repo'],'rev-parse','HEAD'])
     service=engine.get('service')
-    if not service:return info
+    if not service or not has_systemd_metadata(engine):return info
     unit=run(['systemctl','--user','cat',service]) or ''
     command=[]
     for line in unit.replace('\\\n',' ').splitlines():
@@ -202,7 +215,7 @@ def local_model_metadata(path):
         for name in ['config.json','hf_quant_config.json']:
             f=p/name
             if not f.is_file() or f.stat().st_size>2*1024*1024:continue
-            obj=json.loads(f.read_text())
+            obj=json.loads(f.read_text(encoding='utf-8-sig'))
             if name=='config.json':
                 out['family']=obj.get('model_type') or (obj.get('architectures') or [None])[0]
                 out['training_context']=obj.get('max_position_embeddings')
@@ -387,13 +400,14 @@ def identify_model(engine,entry,runtime=None,props=None,ollama_sampling=None):
     return result
 
 def meminfo():
+    if not sys.platform.startswith('linux'):return {}
     try:
         values={p[0].rstrip(':'):int(p[1])*1024 for line in Path('/proc/meminfo').read_text().splitlines() if len(p:=line.split())>=2}
         return dict(ram_total_bytes=values['MemTotal'],ram_used_bytes=values['MemTotal']-values['MemAvailable'],swap_used_bytes=values.get('SwapTotal',0)-values.get('SwapFree',0))
     except (OSError,KeyError,ValueError): return {}
 
 def process_rss(pid):
-    if not pid: return None
+    if not pid or not sys.platform.startswith('linux'): return None
     entries={}
     try:
         for p in Path('/proc').iterdir():
@@ -439,15 +453,18 @@ def inspect_model(engine,entry,client,runtime):
 
 def snapshot(engine,entry,client):
     service=engine.get('service'); repo=engine.get('repo')
-    obj=dict(platform=platform.platform(),python=platform.python_version(),cpu=run(['lscpu']),memory=meminfo(),
-             gpu=run(['nvidia-smi','--query-gpu=name,uuid,memory.total,driver_version','--format=csv,noheader']),
+    local=loopback_engine(engine)
+    cpu=(run(['lscpu']) if sys.platform.startswith('linux') else platform.processor() or None) if local else None
+    obj=dict(platform=platform.platform(),python=platform.python_version(),cpu=cpu,memory=meminfo() if local else {},
+             telemetry_scope='local' if local else 'remote',
+             gpu=run(['nvidia-smi','--query-gpu=name,uuid,memory.total,driver_version','--format=csv,noheader']) if local else None,
              model_entry=entry,git_commit=run(['git','-C',repo,'rev-parse','HEAD']) if repo and Path(repo).is_dir() else None,
              git_dirty=run(['git','-C',repo,'status','--porcelain']) if repo and Path(repo).is_dir() else None)
     obj['engine_version']=None
     if engine.get('llama_router') and repo:
-        binary=Path(repo)/'build/bin/llama-server'
+        binary=Path(repo)/'build/bin'/('llama-server.exe' if sys.platform=='win32' else 'llama-server')
         if binary.is_file(): obj['engine_version']=run([str(binary),'--version'])
-    if service:
+    if service and has_systemd_metadata(engine):
         obj['systemd_unit']=run(['systemctl','--user','cat',service])
         obj['exec_start']=run(['systemctl','--user','show','--property=ExecStart','--value',service])
         obj['main_pid']=run(['systemctl','--user','show','--property=MainPID','--value',service])
@@ -457,7 +474,7 @@ def snapshot(engine,entry,client):
     paths=obj['identification'].get('config_files',[])+(runtime.get('environment_files') or [engine.get('environment_file')])
     files={}
     for path in dict.fromkeys(p for p in paths if p):
-        if Path(path).is_file() and Path(path).stat().st_size<2*1024*1024:files[path]=Path(path).read_text(errors='replace')
+        if Path(path).is_file() and Path(path).stat().st_size<2*1024*1024:files[path]=Path(path).read_text(encoding='utf-8',errors='replace')
     obj['config_snapshots']=files
     return redact(obj)
 
@@ -479,7 +496,7 @@ class Sampler:
                 gpus.append(dict(index=cols[0],used_mib=num(1),total_mib=num(2),utilization=num(3),temperature_c=num(4),power_w=num(5)))
         s['gpus']=gpus
         try: s['load1']=os.getloadavg()[0]
-        except OSError: pass
+        except (AttributeError,OSError): pass
         self.samples.append(s)
 
     def start(self):

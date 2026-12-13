@@ -23,7 +23,7 @@ echo "Installation : $app_dir"
 echo "Résultats : $data_dir"
 sudo install -d -m 755 "$app_dir" "$app_dir/web" "$app_dir/tests"
 sudo install -d -m 755 -o "$(id -u)" -g "$(id -g)" "$data_dir"
-for file in bench.py protocol.py suite.py quality.py external_quality.py local_judge.py validators.py system_info.py i18n.py reporting.py scenario_languages.py text_suite.py analysis_english.py translations.tsv README.md README.fr.md CHANGELOG.md LICENSE; do
+for file in bench.py portable.py protocol.py suite.py quality.py external_quality.py local_judge.py validators.py system_info.py i18n.py reporting.py scenario_languages.py text_suite.py analysis_english.py translations.tsv README.md README.fr.md CHANGELOG.md LICENSE; do
     sudo install -m 644 "$source_dir/$file" "$app_dir/$file"
 done
 sudo install -m 644 "$source_dir/web/index.html" "$source_dir/web/app.js" "$source_dir/web/style.css" "$app_dir/web/"

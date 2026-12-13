@@ -2,11 +2,15 @@
 __pycache__/
 *.pyc
 .venv/
+build/
+dist/
+packages/
 
 # Local benchmark state and exports
 application.lock
 *.sqlite3*
 engines.json
+preferences.json
 exports/
 *.zip
 dossier.json

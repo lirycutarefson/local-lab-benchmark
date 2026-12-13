@@ -613,5 +613,13 @@ async function refresh(){
   }catch(e){notice('Interface locale : '+e.message,true);}finally{busy=false;}
 }
 $('#language').value=typeof UI_LANGUAGE==='undefined'?'fr':UI_LANGUAGE;
-$('#language').addEventListener('change',()=>{const url=new URL(window.location.href);url.searchParams.set('lang',$('#language').value);window.location.assign(url.href);});
+$('#language').addEventListener('change',async()=>{
+  const field=$('#language'),language=field.value;
+  field.disabled=true;
+  try{
+    await api('/api/preferences',{language});
+    const url=new URL(window.location.href);url.searchParams.set('lang',language);window.location.assign(url.href);
+  }catch(e){field.value=UI_LANGUAGE;notice(e.message,true);}
+  finally{field.disabled=false;}
+});
 async function poll(){await refresh();setTimeout(poll,working()?3000:8000);}poll();

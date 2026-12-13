@@ -1,5 +1,17 @@
 # Local Lab Benchmark
 
+## 1.9.0
+
+- Add portable archives for Linux x86-64, Windows x86-64 and Apple Silicon macOS.
+  Keep the web UI, the existing Linux installer and engine configuration.
+- Keep history, the engine registry and the selected language in the portable
+  data folder. Back up or restore the complete workspace with `--backup` or
+  `--restore`; keep existing databases accessible with `--data-dir`.
+- Use native workspace locking on Windows and Unix. Probe systemd only for
+  local Linux engines and omit client hardware telemetry for remote engines.
+- Build and smoke-test each archive in GitHub Actions. Supported scenario
+  fingerprints and benchmark scoring are unchanged.
+
 ## 1.8.5 — 2026-11-28
 
 - Report Text constraint compliance, length-only misses and execution failures
