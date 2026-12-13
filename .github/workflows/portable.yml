@@ -18,10 +18,13 @@ jobs:
         include:
           - runner: ubuntu-22.04
             target: linux-x86_64
+            archive_ext: tar.gz
           - runner: windows-2022
             target: windows-x86_64
+            archive_ext: zip
           - runner: macos-15
             target: macos-arm64
+            archive_ext: zip
     runs-on: ${{ matrix.runner }}
     env:
       PYTHONUTF8: '1'
@@ -41,7 +44,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: llb-${{ matrix.target }}
-          path: packages/local-lab-benchmark-*
+          path: packages/local-lab-benchmark-*-${{ matrix.target }}.${{ matrix.archive_ext }}
           if-no-files-found: error
 
   draft-release:
