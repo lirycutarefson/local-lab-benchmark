@@ -1,10 +1,12 @@
 """Cas de régression : qualité des réponses, outils et coût des échecs."""
 import json
+from contextlib import ExitStack, closing
 from pathlib import Path
 import sys
 import tempfile
 import sqlite3
 import unittest
+from unittest.mock import patch
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 import bench
@@ -206,12 +208,27 @@ class QualityTests(unittest.TestCase):
     def test_migration_makes_a_consistent_backup_before_adding_review_columns(self):
         with tempfile.TemporaryDirectory() as temp:
             path=Path(temp)/'history.sqlite3'
-            with sqlite3.connect(path) as db:
+            with closing(sqlite3.connect(path)) as db, db:
                 db.execute('CREATE TABLE reviews(trial_id INTEGER PRIMARY KEY,rating INTEGER,notes TEXT NOT NULL,updated TEXT NOT NULL)')
                 db.execute('INSERT INTO reviews VALUES(1,4,?,?)',('Note à conserver','2026-10-24'))
-            store=bench.Store(temp);backup=Path(temp)/'history.before-1.2.0.sqlite3'
+            # Keep the connection objects alive so leaked handles cannot be hidden
+            # by garbage collection on platforms that allow unlinking open files.
+            connect=sqlite3.connect
+            with ExitStack() as cleanup:
+                connections=[]
+                def track_connection(*args, **kwargs):
+                    db=cleanup.enter_context(closing(connect(*args, **kwargs)))
+                    connections.append(db)
+                    return db
+                with patch.object(sqlite3,'connect',side_effect=track_connection):
+                    store=bench.Store(temp)
+                self.assertTrue(connections)
+                for db in connections:
+                    with self.assertRaisesRegex(sqlite3.ProgrammingError,'closed'):
+                        db.execute('SELECT 1')
+            backup=Path(temp)/'history.before-1.2.0.sqlite3'
             self.assertTrue(backup.exists())
-            with sqlite3.connect(backup) as db:self.assertEqual(len(list(db.execute('PRAGMA table_info(reviews)'))),4)
+            with closing(sqlite3.connect(backup)) as db:self.assertEqual(len(list(db.execute('PRAGMA table_info(reviews)'))),4)
             with store.connect() as db:
                 self.assertEqual(db.execute('SELECT notes,rubric FROM reviews WHERE trial_id=1').fetchone()['notes'],'Note à conserver')
                 self.assertEqual(len(list(db.execute('PRAGMA table_info(reviews)'))),5)

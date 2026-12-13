@@ -5,7 +5,7 @@ from i18n import translate, translate_value
 import base64
 import copy
 import collections
-from contextlib import contextmanager
+from contextlib import closing, contextmanager
 import csv
 import datetime as dt
 import errno
@@ -50,11 +50,11 @@ class Store:
         self.folder=Path(folder).expanduser().resolve(); self.folder.mkdir(parents=True,exist_ok=True)
         self.path=self.folder/DATABASE
         if self.path.is_file():
-            with sqlite3.connect(self.path) as old:
+            with closing(sqlite3.connect(self.path)) as old:
                 columns={r[1] for r in old.execute('PRAGMA table_info(reviews)')}
                 backup=self.folder/'history.before-1.2.0.sqlite3'
                 if columns and 'rubric' not in columns and not backup.exists():
-                    with sqlite3.connect(backup) as target:old.backup(target)
+                    with closing(sqlite3.connect(backup)) as target:old.backup(target)
                     backup.chmod(0o600)
         with self.connect() as db:
             db.executescript('''
