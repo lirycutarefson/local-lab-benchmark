@@ -1,94 +1,56 @@
 # Local Lab Benchmark
 
-Outil local de comparaison de modèles : **Agent**, **Développement**, **Texte**,
-avec dix tâches par catégorie, réponses et traces conservées, performances et
-appréciations qualitatives distinctes.
+Comparez des modèles locaux ou distants via une API HTTP compatible OpenAI ou Ollama. Lancez 30 scénarios répartis entre **Agent**, **Développement** et **Texte**, puis comparez les réponses, les traces d’outils, les temps d’exécution et les appréciations qualitatives.
 
-[Documentation complète en anglais](README.md)
+[English documentation](README.md) · [Télécharger la dernière version](https://github.com/lirycutarefson/local-lab-benchmark/releases/latest) · [Historique des versions](CHANGELOG.md)
 
-## Lancer l’édition portable
+## Démarrage rapide : édition portable
 
-Télécharger l’archive de son système depuis les [versions GitHub](https://github.com/lirycutarefson/local-lab-benchmark/releases),
-puis l’extraire en entier dans un dossier accessible en écriture. Python est
-inclus ; aucun installateur ou droit administrateur n’est requis.
+1. Téléchargez le paquet de votre système et décompressez l’archive **en entier** dans un dossier accessible en écriture.
+2. Ouvrez le lanceur indiqué ci-dessous. Python est inclus ; aucune installation ni aucun droit administrateur ne sont nécessaires.
+3. Démarrez votre serveur d’inférence et chargez un modèle. Dans LLB, configurez le serveur dans **Moteurs & aide**, puis sélectionnez **Connecter le moteur**. Le paquet n’inclut ni moteur d’inférence ni poids de modèle.
 
-| Système | Lancement |
+| Paquet | Lanceur |
 |---|---|
-| Linux x86‑64 (glibc 2.35+, par ex. Ubuntu 22.04) | Exécuter `./local-lab-benchmark` |
-| Windows x86‑64 | Double-cliquer sur `local-lab-benchmark.exe` |
-| macOS 15+ sur Apple Silicon | Ouvrir `Local Lab Benchmark.command` dans Terminal |
+| Linux x86-64 (`.tar.gz`), compilé sous Ubuntu 22.04 | Exécuter `./local-lab-benchmark` depuis le dossier extrait |
+| Windows x86-64 (`.zip`), testé sous Windows Server 2022 | Double-cliquer sur `local-lab-benchmark.exe` |
+| macOS Apple Silicon (`.zip`), testé sous macOS 15 | Ouvrir `Local Lab Benchmark.command` dans Terminal |
 
-L’interface s’ouvre dans le navigateur. Garder la fenêtre du lanceur ouverte et
-faire Ctrl+C pour arrêter LLB. Si le port 8790 est occupé, le lanceur portable
-choisit un autre port local et affiche l’adresse. `--port PORT` impose un port ;
-`--no-open` laisse ouvrir le navigateur manuellement. Les archives de développement
-générées dans Actions ne sont ni signées ni notariées pour une diffusion publique.
+Gardez la fenêtre du lanceur ouverte. Elle affiche l’adresse locale (normalement `http://127.0.0.1:8790`) que LLB ouvre dans le navigateur. Si ce port est occupé, le lanceur en choisit un autre. `--no-open` permet d’ouvrir l’adresse manuellement et `--port PORT` impose un port précis. Faites Ctrl+C pour arrêter LLB. Le paquet macOS n’est pas notarié. Le fichier `SHA256SUMS.txt` fourni avec la version permet de vérifier les téléchargements.
 
-### Transférer ses données ou reprendre l’historique existant
+### Conserver ou déplacer les données
 
-L’édition portable enregistre SQLite, le registre des moteurs et la langue dans
-`data/`, à côté du lanceur. Arrêter LLB, puis utiliser le lanceur propre à chaque
-machine (sous Windows, `.\local-lab-benchmark.exe` dans PowerShell ; sur macOS,
-utiliser le binaire `./local-lab-benchmark` pour ces commandes) :
+L’édition portable enregistre l’historique, le registre des moteurs et la langue dans `data/`, à côté de l’exécutable. Pour reprendre sur place un historique 1.8.5, arrêtez l’ancienne instance et lancez la nouvelle avec `--data-dir "/chemin/vers/les/données"`. Faites d’abord une sauvegarde si vous voulez garder une copie intacte.
+
+Pour transférer les données, arrêtez LLB. Créez la sauvegarde sur la machine de départ et restaurez le ZIP sur l’autre machine dans un dossier **neuf**. La restauration n’écrase jamais un historique existant.
 
 ```bash
 ./local-lab-benchmark --backup sauvegarde-llb.zip
-./local-lab-benchmark --restore sauvegarde-llb.zip
+./local-lab-benchmark --data-dir "./donnees-restaurees" --restore sauvegarde-llb.zip
+./local-lab-benchmark --data-dir "./donnees-restaurees"
 ```
 
-La restauration exige un dossier neuf et n’écrase jamais un historique existant.
-`--data-dir DOSSIER` permet d’en choisir un autre. La sauvegarde contient les
-essais, leurs appréciations, le registre et la langue. Les ZIP individuels
-peuvent être régénérés depuis l’historique. La sauvegarde peut contenir des
-réponses, traces et chemins privés. Garder les données sur un disque local et
-arrêter LLB avant de copier le dossier entier ou de déplacer un support amovible.
-Sur l’autre machine, adapter les chemins et adresses du registre et définir les
-variables des éventuelles clés API. Pour reprendre un essai en pause, sa
-configuration moteur d’origine peut rester nécessaire.
+Sous Windows, remplacez `./local-lab-benchmark` par `.\local-lab-benchmark.exe` dans PowerShell. Sous macOS, utilisez l’exécutable fourni `./local-lab-benchmark` pour ces commandes. Sur la machine de destination, adaptez les adresses des moteurs et les chemins de fichiers, puis définissez les éventuelles variables de clés API. Un essai en pause peut encore nécessiter sa configuration moteur d’origine. Gardez les sauvegardes privées si elles contiennent des réponses, des traces ou des chemins locaux.
 
-Pour ouvrir la base 1.8.5 directement, arrêter l’ancienne instance et lancer
-l’édition portable avec `--data-dir /chemin/vers/les/données`. Sur GlassNux, ce
-chemin peut être `/data/IA/bench/glassnux`.
+### Lancer depuis les sources
 
-## Installation classique sous Linux
-
-Fermer le bench, extraire l’archive, puis depuis son dossier :
+Utilisez Python 3.10 ou ultérieur sous Linux, Windows ou macOS. Aucun paquet Python supplémentaire n’est requis. Depuis le dossier des sources :
 
 ```bash
-bash install.sh
+python3 bench.py --open --language fr
 ```
 
-L’application est installée dans `/opt/ia/local-lab-benchmark`. Le nouveau lanceur :
+Sous Windows, remplacez `python3` par `py -3`. Les données sont stockées par défaut dans `${XDG_DATA_HOME:-~/.local/share}/local-lab-benchmark` sous Linux, `%LOCALAPPDATA%\Local Lab Benchmark` sous Windows et `~/Library/Application Support/Local Lab Benchmark` sous macOS. Utilisez `--portable` pour placer les données à côté des sources, `--data-dir DOSSIER` pour choisir un dossier ou `--check` pour vérifier le catalogue et le registre sans contacter les moteurs. Une seule instance de LLB peut utiliser un dossier de données à la fois.
 
-```bash
-local-lab-benchmark --open
-```
+Le sélecteur français/anglais règle l’interface et **la langue des nouveaux scénarios**. Les réponses et preuves archivées restent dans leur langue d’origine. La langue fait partie du protocole : deux essais de langues différentes ne sont pas strictement comparables.
 
-L’installateur reprend `/data/IA/bench/glassnux` si son historique existe. Sinon,
-il utilise le dossier de données XDG de l’utilisateur. Il conserve les moteurs
-configurés et les essais ; l’ancien lanceur n’est pas supprimé. Utiliser désormais
-le nouveau. Les variables LOCAL_LAB_APP_DIR et LOCAL_LAB_DATA_DIR permettent de
-choisir d’autres dossiers. Aucune configuration d’inférence n’est modifiée.
+### Installer ou mettre à niveau sous Linux depuis les sources
 
-Depuis les sources, sur Linux, Windows ou macOS avec Python 3.10 ou ultérieur
-(sous Windows, remplacer `python3` par `py -3`) :
+Arrêtez LLB et exécutez `bash install.sh` depuis le **dossier des sources**, pas depuis l’archive portable. L’installateur utilise `sudo` pour copier l’application dans `/opt/ia/local-lab-benchmark` et crée `/usr/local/bin/local-lab-benchmark`. Lancez-la avec `local-lab-benchmark --open --language fr`.
 
-```bash
-python3 bench.py --open
-```
+L’installateur réutilise `/data/IA/bench/glassnux` s’il y trouve un historique ; sinon, il utilise le dossier de données standard sous Linux. Il préserve l’historique et les réglages des moteurs. Les variables `LOCAL_LAB_APP_DIR` et `LOCAL_LAB_DATA_DIR` permettent de choisir d’autres dossiers.
 
-Options : `--data-dir DOSSIER`, `--portable` (données à côté des sources),
-`--port PORT`, `--language fr|en`, `--check`.
-L’interface utilise la boucle locale sur le port 8790 par défaut. Un seul processus
-peut utiliser un même dossier de données.
-
-## Langue et moteurs
-
-Le sélecteur français/anglais règle l’interface et **la langue des nouveaux tests**.
-Les consignes, corpus, rapports et instructions d’analyse existent dans les deux
-langues. Les réponses et preuves archivées restent dans leur langue d’origine.
-La langue participe aux paramètres et empreintes : deux langues ne constituent
-pas le même protocole de comparaison stricte.
+## Connecter un moteur
 
 La section **Connecter le moteur** indique comment ajouter un moteur dans
 **Moteurs & aide**. Le registre conserve sa forme JSON : ajouter une entrée, saisir

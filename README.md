@@ -1,98 +1,54 @@
 # Local Lab Benchmark
 
-A local, inspectable benchmark for language models exposed through OpenAI-compatible
-or Ollama HTTP APIs. Compare **Agent**, **Development** and **Text** tasks, preserve
-responses and tool traces, record performance, and import qualitative evaluations.
+Benchmark local or remote language models through an OpenAI-compatible or Ollama HTTP API. Run 30 scenarios across **Agent**, **Development** and **Text**, then compare model responses, tool traces, timings and qualitative evaluations.
 
-[Documentation française](README.fr.md)
+[Documentation française](README.fr.md) · [Download the latest release](https://github.com/lirycutarefson/local-lab-benchmark/releases/latest) · [Changelog](CHANGELOG.md)
 
-## Run the portable edition
+## Quick start: portable edition
 
-Download the archive for your system from [GitHub Releases](https://github.com/lirycutarefson/local-lab-benchmark/releases)
-and extract the entire folder somewhere writable. Python is bundled; no
-installation or administrator account is required.
+1. Download the package for your system and extract the **entire** archive to a writable folder.
+2. Start the launcher below. Python is bundled; no installation or administrator privileges are required.
+3. Start your inference server and load a model. In LLB, open **Engines & help** to configure your server, then select **Connect the engine**. The download does not include an inference engine or model weights.
 
-| Platform | Start |
+| Package | Launcher |
 |---|---|
-| Linux x86-64 (glibc 2.35+, e.g. Ubuntu 22.04) | Run `./local-lab-benchmark` |
-| Windows x86-64 | Double-click `local-lab-benchmark.exe` |
-| macOS 15+ on Apple Silicon | Open `Local Lab Benchmark.command` in Terminal |
+| Linux x86-64 (`.tar.gz`), built on Ubuntu 22.04 | Run `./local-lab-benchmark` from the extracted folder |
+| Windows x86-64 (`.zip`), tested on Windows Server 2022 | Double-click `local-lab-benchmark.exe` |
+| macOS Apple Silicon (`.zip`), tested on macOS 15 | Open `Local Lab Benchmark.command` in Terminal |
 
-The browser opens automatically. The terminal prints the URL and the data
-folder; keep it open while using the app. Press Ctrl+C to stop. If port 8790 is
-already in use, the portable launcher selects another loopback port. Specify
-`--port PORT` to require a particular port, or `--no-open` to open the URL yourself.
-Development archives from Actions are not signed or notarized for public distribution.
+Keep the launcher window open while you use the app. It prints a local URL (normally `http://127.0.0.1:8790`) and opens it in your browser. If that port is in use, the launcher selects another one. Use `--no-open` to open the URL manually, or `--port PORT` to require a specific port. Press Ctrl+C to stop the app. The macOS package is not notarized. The release includes `SHA256SUMS.txt` to verify the downloads.
+
+### Keep or move your workspace
+
+The portable launcher keeps history, the engine registry and the language preference in `data/` beside the executable. To use an existing 1.8.5 workspace in place, stop the old instance and start the new launcher with `--data-dir "/path/to/workspace"`. Back up the workspace first if you want to keep an untouched copy.
+
+To move a workspace, close LLB. Run the backup on the original machine and restore the ZIP into a **fresh** data directory on the destination. The restore command will not overwrite an existing history.
+
+```bash
+./local-lab-benchmark --backup llb-workspace.zip
+./local-lab-benchmark --data-dir "./restored-data" --restore llb-workspace.zip
+./local-lab-benchmark --data-dir "./restored-data"
+```
+
+On Windows, replace `./local-lab-benchmark` with `.\local-lab-benchmark.exe` in PowerShell. On macOS, use the bundled `./local-lab-benchmark` executable for these commands. On the destination, update any machine-specific engine addresses and file paths, and set any required API-key environment variables. A paused run may still require its original engine settings. Keep backups private if they contain model responses, traces or local paths.
 
 ### Run from source
 
-Python 3.10+ on Linux, Windows or macOS; the app uses only the standard library.
-Run from the cloned or extracted source tree (`py -3` is the Windows launcher):
+Use Python 3.10+ on Linux, Windows or macOS. No Python packages are needed. From the source tree:
 
 ```bash
 python3 bench.py --open --language en
 ```
 
-The interface listens on `http://127.0.0.1:8790`. The language selector switches
-French/English. **New tasks follow the interface language.** Historical sessions
-retain their original language and content. Changing the display language does
-not translate model responses, source documents or evaluation quotations.
+On Windows, use `py -3` instead of `python3`. Source defaults are `${XDG_DATA_HOME:-~/.local/share}/local-lab-benchmark` on Linux, `%LOCALAPPDATA%\Local Lab Benchmark` on Windows and `~/Library/Application Support/Local Lab Benchmark` on macOS. Use `--portable` to keep data next to the source launcher, `--data-dir PATH` to choose a workspace, or `--check` to validate the catalogue and engine registry without contacting a server. Only one LLB instance can use a workspace at a time.
 
-Source defaults are `${XDG_DATA_HOME:-~/.local/share}/local-lab-benchmark` on Linux,
-`%LOCALAPPDATA%\Local Lab Benchmark` on Windows and
-`~/Library/Application Support/Local Lab Benchmark` on macOS. Use `--portable` to
-put data next to the source launcher or `--data-dir PATH` to choose another folder
-in any edition. `--check` validates the catalogue and engine registry without
-contacting inference engines.
+The language selector changes the interface and **the language of new scenarios**. Archived responses and evidence stay in their original language.
 
-### Transfer the workspace or use an existing history
+### Install or upgrade from source on Linux
 
-The standalone package keeps SQLite history, the engine registry and the
-language preference in `data/` next to the launcher. Close LLB, then back up and
-restore using the launcher for each machine (on Windows, use
-`.\local-lab-benchmark.exe` in PowerShell; on macOS, use the bundled
-`./local-lab-benchmark`):
+Stop LLB and run `bash install.sh` from the **source tree**, not the portable archive. The installer uses `sudo` to install the application into `/opt/ia/local-lab-benchmark` and creates `/usr/local/bin/local-lab-benchmark`. Start it with `local-lab-benchmark --open --language en`.
 
-```bash
-./local-lab-benchmark --backup llb-workspace.zip
-./local-lab-benchmark --restore llb-workspace.zip
-```
-
-Restore into a fresh `data/` directory, or pass `--data-dir PATH` to select a
-fresh location. Restoration never replaces an existing history. The backup
-contains the full history and evaluations, registry and language; individual
-session ZIPs can be regenerated from that history. It can contain private
-responses, traces and engine paths. Keep it on a writable local drive; close
-LLB before copying the whole data folder or moving it on removable storage.
-Update registry paths and addresses when moving to another machine and set any
-required API key environment variables there. In-progress sessions may require
-their original engine configuration to resume.
-
-To keep using an existing 1.8.5 database in place, close the old instance and
-start the portable launcher with `--data-dir /path/to/data`.
-
-### Install or upgrade on Linux
-
-Stop any running benchmark. From the source directory, run as your normal user:
-
-```bash
-bash install.sh
-```
-
-The installer uses sudo to copy real files into `/opt/ia/local-lab-benchmark` and
-creates `/usr/local/bin/local-lab-benchmark`. It requires no symlinks. Start with:
-
-```bash
-local-lab-benchmark --open --language en
-```
-
-For an existing installation, the installer reuses
-`/data/IA/bench/glassnux` if its history database exists. It does not delete history
-or rewrite inference configurations. Otherwise it uses the XDG data directory.
-Override with `LOCAL_LAB_APP_DIR` and `LOCAL_LAB_DATA_DIR` when installing.
-The old launcher and installation are not removed; use the new command after upgrading.
-Only one benchmark process may use a given data directory. Existing engine settings
-are retained. Start directly with `--data-dir` if your old history is elsewhere.
+The installer reuses `/data/IA/bench/glassnux` if it finds an existing history there; otherwise it uses the standard Linux data location. It preserves history and engine settings. To override install and data paths, set `LOCAL_LAB_APP_DIR` and `LOCAL_LAB_DATA_DIR`.
 
 ## Connect an engine
 
