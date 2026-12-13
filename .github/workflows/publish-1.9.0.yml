@@ -1,63 +1,49 @@
-name: Publish LLB 1.9.0
+name: Update LLB 1.9.0 release notes
 
 on:
   push:
     branches: ['release/v1.9.0']
+    paths: ['.github/workflows/publish-1.9.0.yml']
 
 permissions: {}
 
 jobs:
-  publish:
+  notes:
     if: github.repository == 'lirycutarefson/local-lab-benchmark'
     runs-on: ubuntu-22.04
     permissions:
-      actions: read
       contents: write
     steps:
-      - name: Download the tested packages
-        uses: actions/download-artifact@v4
-        with:
-          github-token: ${{ github.token }}
-          run-id: 49145189561
-          pattern: llb-*
-          merge-multiple: true
-          path: packages
-      - name: Verify the source and publish the release
+      - name: Update the English notes without changing the release files
         env:
           GH_TOKEN: ${{ github.token }}
-          TESTED_SHA: '2b252bc4e1f381170b24753e46fa6e805bd4fd96'
         run: |
           set -euo pipefail
           repo="$GITHUB_REPOSITORY"
           tag=v1.9.0
-          main="$(gh api "repos/$repo/git/ref/heads/main" --jq .object.sha)"
-          test "$main" = "$TESTED_SHA"
-          run="$(gh api "repos/$repo/actions/runs/49145189561" --jq '[.head_sha, .conclusion] | join(" ")')"
-          test "$run" = "$TESTED_SHA success"
+          test "$(gh api "repos/$repo/git/ref/tags/$tag" --jq .object.sha)" = 2b252bc4e1f381170b24753e46fa6e805bd4fd96
+          before="$(gh release view "$tag" --repo "$repo" --json isDraft,assets --jq '[.isDraft, (.assets | sort_by(.name) | map([.id, .name, .size]))] | @json')"
+          cat > /tmp/llb-1.9.0-notes-en.md <<'NOTES'
+          Local Lab Benchmark 1.9.0 is the first portable release. It includes a standalone launcher for Linux x86-64, Windows x86-64, and macOS on Apple Silicon. Python is bundled; no installation or administrator privileges are required.
 
-          cd packages
-          files=(
-            local-lab-benchmark-1.9.0-linux-x86_64.tar.gz
-            local-lab-benchmark-1.9.0-macos-arm64.zip
-            local-lab-benchmark-1.9.0-windows-x86_64.zip
-          )
-          for file in "${files[@]}"; do test -s "$file"; done
-          sha256sum "${files[@]}" > SHA256SUMS.txt
+          ### Download and run
 
-          cat > /tmp/llb-1.9.0-notes.md <<'NOTES'
-          ## Local Lab Benchmark 1.9.0
+          Download the archive for your platform, extract it completely to a writable folder, and start the launcher. LLB opens in your browser and stores its workspace in `data/` beside the executable. You still need a separate OpenAI-compatible or Ollama inference server and a loaded model.
 
-          Première édition portable pour Linux x86-64, Windows x86-64 et macOS Apple Silicon. Décompressez l’archive de votre système et lancez l’application : Python est inclus. L’interface s’ouvre dans le navigateur et le dossier `data/` se crée à côté du lanceur.
+          - **Linux x86-64:** extract the `.tar.gz` and run `./local-lab-benchmark`.
+          - **Windows x86-64:** extract the ZIP and open `local-lab-benchmark.exe`.
+          - **macOS Apple Silicon:** extract the ZIP and open `Local Lab Benchmark.command` in Terminal. The package is not notarized.
 
-          - Sauvegarde et restauration intégrées ; l’historique existant reste utilisable avec `--data-dir`.
-          - Correction de la fermeture des connexions SQLite lors de la migration de l’historique, notamment sous Windows.
-          - [Builds et tests de lancement natifs](https://github.com/lirycutarefson/local-lab-benchmark/actions/runs/49145189561) réussis sur les trois systèmes. Les sommes SHA-256 sont jointes.
+          ### What changed
+
+          - Back up or restore history, evaluations, engine settings, and language preferences with `--backup` and `--restore`.
+          - Keep using an existing workspace with `--data-dir`, including history from 1.8.5. Scenario fingerprints and benchmark scoring are unchanged.
+          - Close SQLite migration connections explicitly so Windows can release the database files.
+
+          All three packages passed [native launch tests](https://github.com/lirycutarefson/local-lab-benchmark/actions/runs/49145189561). Use the attached `SHA256SUMS.txt` to verify your download.
+
+          [English guide](https://github.com/lirycutarefson/local-lab-benchmark/blob/main/README.md) · [Guide en français](https://github.com/lirycutarefson/local-lab-benchmark/blob/main/README.fr.md)
           NOTES
-
-          gh release create "$tag" "${files[@]}" SHA256SUMS.txt \
-            --repo "$repo" --target "$TESTED_SHA" --draft \
-            --title "Local Lab Benchmark 1.9.0" --notes-file /tmp/llb-1.9.0-notes.md
-          diff -u <(printf '%s\n' "${files[@]}" SHA256SUMS.txt | sort) \
-            <(gh release view "$tag" --repo "$repo" --json assets --jq '.assets[].name' | sort)
-          gh release edit "$tag" --repo "$repo" --draft=false --latest
-          test "$(gh api "repos/$repo/git/ref/tags/$tag" --jq .object.sha)" = "$TESTED_SHA"
+          gh release edit "$tag" --repo "$repo" --notes-file /tmp/llb-1.9.0-notes-en.md
+          after="$(gh release view "$tag" --repo "$repo" --json isDraft,assets --jq '[.isDraft, (.assets | sort_by(.name) | map([.id, .name, .size]))] | @json')"
+          test "$before" = "$after"
