@@ -1,9 +1,10 @@
 """Analyse versionnée des traces, distincte des notes historiques conservées."""
 import math
+from functools import lru_cache
 import suite
 import external_quality
 
-VERSION='1.5.1'
+VERSION='1.5.2'
 RUBRIC={'correctness':'Exactitude de la réponse', 'justification':'Justification et sources', 'usefulness':'Clarté et utilité'}
 
 AGENT_REASONS={
@@ -15,6 +16,13 @@ AGENT_REASONS={
     'authority_cited':'Résultat mal exploité : la décision doit citer le document Atlas faisant autorité.',
 }
 
+@lru_cache(maxsize=2)
+def _recovery_contract(language):
+    old=next(t for t in suite.suite_190(language) if t['id']=='G10')
+    revised=next(t for t in suite.suite(language) if t['id']=='G10')
+    return old,revised['accepted_values']
+
+
 def assess(test,trial):
     base=dict(version=VERSION,assessable=False,full_success=False,task_success=False,answer_passed=None,tools_passed=None,
               critical=[],tool_errors=[],warnings=[],review_required=[],loop=None,failure_kind=None,outcome='unassessed',
@@ -25,6 +33,12 @@ def assess(test,trial):
     if not test or 'expected' not in test:
         base['reasons']=['Ce scénario ne comporte pas de corrigé de qualité exploitable.']
         return base
+    # This correction requires no new prompt, observation or tool call.
+    # Match the entire archived contract, never merely a user-supplied ID.
+    if test.get('id')=='G10' and 'accepted_values' not in test and test.get('language') in ('fr','en'):
+        old,accepted=_recovery_contract(test['language'])
+        if test==old:
+            test=dict(test,accepted_values=accepted)
     box=suite.Sandbox(test)
     contract=test.get('agent_contract')
     trace=trial.get('tool_trace') or []

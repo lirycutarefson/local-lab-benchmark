@@ -872,3 +872,4 @@ Scénarios ou conditions d’essai différents : comparaison limitée aux scéna
 
 Échecs de critères ou d’exécution	Constraint or execution failures
 Les contrôles automatiques vérifient les contraintes de la consigne. Les appréciations séparées évaluent la fidélité et la qualité rédactionnelle.	Automatic checks verify prompt constraints. Separate reviews assess fidelity and writing quality.
+Entrée cumulée du scénario	Cumulative scenario input

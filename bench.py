@@ -37,7 +37,7 @@ from portable import DATABASE, PREFERENCES, REGISTRY, backup_workspace, default_
 from protocol import Client, ProtocolError, EngineIncident, ConnectionFailure, metrics, throughput, number
 from system_info import DEFAULT_ENGINES, check_model, exclusive, identify_model, runtime_info, meminfo, redact, run, snapshot, Sampler, state, validate_engines, inspect_model, model_names, sampling_values, props_sampling, SAMPLING_CORE, argument_options
 
-VERSION='1.9.0'
+VERSION='1.9.1'
 ROOT=Path(__file__).resolve().parent
 MAX_UPLOAD=64*1024*1024
 
@@ -207,9 +207,15 @@ def finished_status(session,trials):
     if any(failed_trial(t) for t in trials):return 'completed_with_errors'
     return 'completed_with_reservations' if any(t.get('assessment',{}).get('outcome')=='review' for t in trials) else 'completed'
 
+def partial_credit(trial):
+    # Keep the raw grade in original_profiles and exports, not in current comparisons.
+    a=trial.get('assessment',{})
+    if a.get('assessable'):return a.get('partial_credit')
+    return trial.get('score',{}).get('objective_score_10')
+
 def summarize(session,trials):
     planned=len(session.get('tests',[]))*session.get('settings',{}).get('repeats',1)
-    scored=[t for t in trials if number(t.get('score',{}).get('objective_score_10'))]
+    scored=[v for t in trials if number(v:=partial_credit(t))]
     complete=[t for t in trials if t['status']=='complete']
     text_planned=sum(t.get('profile')=='text' for t in session.get('tests',[]))*session.get('settings',{}).get('repeats',1)
     assessment=quality.summary(trials,planned,text_planned)
@@ -221,11 +227,11 @@ def summarize(session,trials):
     for g in group.values():
         values=g.pop('scores'); g['score']=statistics.mean(values) if values else None
     profile_ids={t.get('profile','legacy') for t in session.get('tests',[])}|set(group)
-    profile_quality={p:quality.summary([t for t in trials if t.get('profile')==p],sum(t.get('profile')==p for t in session.get('tests',[]))*session.get('settings',{}).get('repeats',1)) for p in profile_ids}
+    profile_quality={p:quality.summary([t for t in trials if t.get('profile')==p],sum(t.get('profile')==p for t in session.get('tests',[]))*session.get('settings',{}).get('repeats',1),text_planned if p=='text' else 0) for p in profile_ids}
     profiles={p:dict(attempted=sum(t.get('profile')==p for t in trials),success=q['success'],reserved=q['reserved'],failures=q['failures'],score=q['partial_credit_mean']) for p,q in profile_quality.items()}
-    keys=['ttft_any_s','ttft_answer_s','elapsed_s','prefill_server_tps','decode_server_tps','decode_client_estimated_tps','effective_output_tps','prompt_tokens','completion_tokens']
+    keys=['ttft_any_s','ttft_answer_s','elapsed_s','prefill_server_tps','decode_server_tps','decode_client_estimated_tps','effective_output_tps','prompt_tokens','prompt_tokens_total','completion_tokens']
     return dict(planned=planned,attempted=len(trials),completed=len(complete),failures=sum(t['status'] not in ['complete','unsupported'] for t in trials),unsupported=sum(t['status']=='unsupported' for t in trials),
-                success=assessment['success'] if assessment['assessed'] else sum(bool(t.get('score',{}).get('success')) for t in trials),failed_checks=sum(t['status']=='complete' and failed_trial(t) for t in trials),missing=missing_trials(session,trials),objective_score=statistics.mean(t['score']['objective_score_10'] for t in scored) if scored else None,
+                success=assessment['success'] if assessment['assessed'] else sum(bool(t.get('score',{}).get('success')) for t in trials),failed_checks=sum(t['status']=='complete' and failed_trial(t) for t in trials),missing=missing_trials(session,trials),objective_score=statistics.mean(scored) if scored else None,
                 quality=assessment,throughput=throughput(trials),quality_profiles=profile_quality,stats={k:spread([t.get('metrics',{}).get(k) for t in trials]) for k in keys},profiles=profiles,original_profiles=group,
                 human=spread([t.get('review',{}).get('rating') for t in trials]),
                 gpu_peak_mib=max((t.get('telemetry',{}).get('peaks',{}).get('gpu_used_mib') for t in trials if number(t.get('telemetry',{}).get('peaks',{}).get('gpu_used_mib'))),default=None))
@@ -498,7 +504,7 @@ def comparison_totals(sessions,maps,rows,keys,measures,histories):
         trials=[t for key in keys for t in maps[i][key]]
         historical=[t for t in histories[i] if t['test_hash']+'#'+t['id'] in keys]
         planned=sum(v['planned'] for v in values)
-        aggregate=dict(metrics={metric:spread([t.get('score',{}).get('objective_score_10') if metric=='score' else t.get('metrics',{}).get(measures[metric]) for t in trials]) for metric in ['score',*measures]},
+        aggregate=dict(metrics={metric:spread([partial_credit(t) if metric=='score' else t.get('metrics',{}).get(measures[metric]) for t in trials]) for metric in ['score',*measures]},
                        attempted=len(trials),planned=planned,success=sum(v['success'] for v in values),failures=sum(v['failures'] for v in values),
                        quality=quality.summary(trials,planned,sum(row['values'][i]['planned'] for row in rows if row['profile']=='text')),throughput=throughput(trials))
         aggregate['gpu_peak_mib']=max((t.get('telemetry',{}).get('peaks',{}).get('gpu_used_mib') for t in trials if number(t.get('telemetry',{}).get('peaks',{}).get('gpu_used_mib'))),default=None)
@@ -747,14 +753,14 @@ class Application:
                 if key in m: m[key].append(t)
         common=set.intersection(*(set(m) for m in maps)); rows=[]
         ordering={t['test_hash']+'#'+t['id']:i for i,t in enumerate(sessions[0]['tests'])}
-        measures=dict(duration='elapsed_s',ttft='ttft_any_s',answer_ttft='ttft_answer_s',prefill='prefill_server_tps',decode='decode_server_tps',decode_estimated='decode_client_estimated_tps',effective='effective_output_tps',input_tokens='prompt_tokens',output_tokens='completion_tokens')
+        measures=dict(duration='elapsed_s',ttft='ttft_any_s',answer_ttft='ttft_answer_s',prefill='prefill_server_tps',decode='decode_server_tps',decode_estimated='decode_client_estimated_tps',effective='effective_output_tps',input_tokens='prompt_tokens',total_input_tokens='prompt_tokens_total',output_tokens='completion_tokens')
         for key in sorted(common,key=lambda k:ordering.get(k,9999)):
             sample=next(t for t in sessions[0]['tests'] if t['test_hash']+'#'+t['id']==key)
             text_case=sample.get('profile')=='text'
             per=[]
             for session,m in zip(sessions,maps):
                 ts=m[key]; good=[t for t in ts if t['status']=='complete']
-                value=dict(n=len(ts),planned=session['settings'].get('repeats',1),completed=len(good),success=sum(bool(t.get('score',{}).get('success')) for t in ts),failures=sum(failed_trial(t) for t in ts),errors=[dict(repeat=t['repeat'],error=t.get('error') or ' ; '.join(c['detail'] for c in t.get('assessment',{}).get('critical',[])) or ' ; '.join(t.get('assessment',{}).get('reasons',[])[:3]) or 'Critères objectifs non satisfaits') for t in ts if failed_trial(t)],score=spread([t.get('score',{}).get('objective_score_10') for t in ts]))
+                value=dict(n=len(ts),planned=session['settings'].get('repeats',1),completed=len(good),success=sum(bool(t.get('score',{}).get('success')) for t in ts),failures=sum(failed_trial(t) for t in ts),errors=[dict(repeat=t['repeat'],error=t.get('error') or ' ; '.join(c['detail'] for c in t.get('assessment',{}).get('critical',[])) or ' ; '.join(t.get('assessment',{}).get('reasons',[])[:3]) or 'Critères objectifs non satisfaits') for t in ts if failed_trial(t)],score=spread([partial_credit(t) for t in ts]))
                 value.update({name:spread([t.get('metrics',{}).get(metric) for t in ts]) for name,metric in measures.items()})
                 value['quality']=quality.summary(ts,value['planned'],value['planned'] if text_case else 0)
                 if text_case:

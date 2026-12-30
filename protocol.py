@@ -210,6 +210,7 @@ def metrics(turns,total):
     return dict(elapsed_s=total,ttft_any_s=responses[0].get('ttft_any_s') if responses else None,
                 ttft_answer_s=responses[0].get('ttft_answer_s') if responses else None,
                 prompt_tokens=responses[0].get('usage',{}).get('prompt_tokens') if responses else None,
+                prompt_tokens_total=sum(n for n,_ in inputs) if inputs and len(inputs)==len(turns) and all(number(n) and n>=0 for n,_ in inputs) else None,
                 completion_tokens=tokens,**phases,
                 decode_client_estimated_tps=sum(n-1 for n,d in valid)/sum(d for n,d in valid) if valid else None,
                 decode_client_tokens=sum(n-1 for n,d in valid) if valid else None,

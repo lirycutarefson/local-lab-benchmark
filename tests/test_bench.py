@@ -1,5 +1,6 @@
 """Tests déterministes : faux serveur HTTP local, aucun modèle réel requis."""
 import base64
+from functools import lru_cache
 import io
 import json
 from http.server import BaseHTTPRequestHandler,ThreadingHTTPServer
@@ -48,6 +49,12 @@ def tool_sequence(t):
     if t['validator']=='engines': sequence.append(('run_tests',dict(target='engines')))
     return sequence
 
+@lru_cache(maxsize=1)
+def fixture_catalogue():
+    # Rebuilding both long bilingual corpora on every HTTP turn can exhaust
+    # the worker test's time budget before the simulated agent even replies.
+    return {t['prompt']:t for lang in ('fr','en') for t in suite.suite(lang)}
+
 class FakeEngine(BaseHTTPRequestHandler):
     mode='normal'; captured=[]
     def log_message(self,*args): pass
@@ -68,7 +75,7 @@ class FakeEngine(BaseHTTPRequestHandler):
             for o in objects:self.wfile.write(json.dumps(o).encode()+b'\n')
             return
         user=next((m['content'] for m in p['messages'] if m['role']=='user'),'')
-        test=next((t for t in suite.suite('fr')+suite.suite('en') if t['prompt']==user),None)
+        test=fixture_catalogue().get(user)
         if test:
             tools=tool_sequence(test); step=sum(m['role']=='tool' for m in p['messages'])
             if step<len(tools):
@@ -83,7 +90,10 @@ class FakeEngine(BaseHTTPRequestHandler):
                 if any(n=='search_docs' for n,a in tools): evidence+=list(test['docs'])
                 if test['id']=='D3': evidence+=['prompt:journal']
                 answer='Grounded explanation.' if test['language']=='en' else 'Explication fondée sur les références fournies.'
-                delta=dict(content=json.dumps(dict(result=test['expected'],answer=answer,evidence=evidence)));finish='stop'
+                result=dict(test['expected'])
+                if test['id']=='G10':
+                    result['missing_component']='main.db-wal'
+                delta=dict(content=json.dumps(dict(result=result,answer=answer,evidence=evidence)));finish='stop'
         elif user.startswith('Retrouve les trois dossiers'):
             delta=dict(content=json.dumps(dict(result=dict(alpha_code='K7Q4',beta_code='M2R9',gamma_code='T8V3',sum_limits=187),answer='Trois dossiers retrouvés.',evidence=['prompt:registre'])));finish='stop'
         else:delta=dict(content='OK');finish='stop'
@@ -217,7 +227,7 @@ class BenchTests(unittest.TestCase):
         for language in ['fr','en']:
             with self.subTest(language=language),tempfile.TemporaryDirectory() as temp:
                 app=bench.Application(temp)
-                old_tests,new_tests=suite.suite_180(language),suite.suite(language)
+                old_tests,new_tests=suite.suite_180(language),suite.suite_190(language)
                 self.assertEqual({a['id'] for a,b in zip(old_tests,new_tests) if a!=b},{'G5','G6','G7','T6'})
                 old,new=[self.store_comparison_run(app,tests,model,language=language) for tests,model in [(old_tests,'old'),(new_tests,'new')]]
                 old_atlas=next(t for t in old_tests if t['id']=='G5')

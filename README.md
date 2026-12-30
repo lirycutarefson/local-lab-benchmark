@@ -160,8 +160,26 @@ The Agent protocol has 10 scored scenarios and defaults to three repetitions
   prompt. Give the orders and justification, leave `evidence` empty and make
   no tool call even though the catalogue is offered.
 
-The revised cases have new fingerprints. Comparisons with 1.8.0 are descriptive
-on the seven unchanged Agent scenarios; the two other protocols are unchanged.
+### Scoring fixes in 1.9.1
+
+- **G10** accepts both `wal` and `main.db-wal` for the missing component.
+  The decision, three reads, citations and explanation are still required.
+  Analysis 1.5.2 automatically reassesses recognized historical bilingual G10
+  traces. The original score remains in trial details and exports. Previously
+  downloaded archives are not modified.
+- **Development:** D1 and D10 preserve Python operand values for `and` and `or`.
+  D2 and D4 distinguish JSON numbers and booleans. D4 keeps notes intact in
+  both languages. D8–D10 list required file paths. D9 handles SQL comments and
+  probes additional invalid values.
+- **Text:** T5 and T10 match whole numbers and dates. T8 checks headings on
+  individual lines. Constraint compliance remains separate from writing quality.
+- **Metrics:** cumulative input sums reported input tokens across all calls,
+  including repeated messages. It is unavailable if any count is missing.
+  It does not measure uncached prefill work.
+
+Full 1.9.0 and 1.9.1 runs in the same language share fingerprints for **9 Agent,
+4 Development and 7 Text** scenarios. To compare all 30, run both models on
+1.9.1 with the same settings.
 
 ## Select individual scenarios
 

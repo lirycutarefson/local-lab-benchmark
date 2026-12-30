@@ -1,5 +1,19 @@
 # Local Lab Benchmark
 
+## 1.9.1
+
+- Accept the missing WAL by component or filename in G10. Reassess known
+  historical G10 traces with analysis 1.5.2, preserving original grades.
+  Use the current analysis for partial-credit comparisons and summaries.
+- Fix Python short-circuit evaluation (D1/D10), JSON type checks (D2/D4),
+  split notes (D4) and incomplete file paths (D8–D10). Handle SQL comments,
+  test the 0/1 constraint more thoroughly and allow SQLite's internal
+  sqlite_fail during ALTER TABLE (D9).
+- Match whole numeric literals (T5/T10) and single-line headings (T8).
+  Count all planned Text trials in partial session summaries.
+- Report cumulative input tokens separately from first-call input. Keep
+  30 scenarios and three default repetitions. Only revised cases get new hashes.
+
 ## 1.9.0
 
 - Add portable archives for Linux x86-64, Windows x86-64 and Apple Silicon macOS.

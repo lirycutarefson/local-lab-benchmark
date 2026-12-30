@@ -95,7 +95,7 @@ def exercise(archive, tmp, engine_port):
         ids = []
         for _ in range(2):
             run = request(base, '/api/start', dict(
-                engine_id='test', model='futur-modele-inconnu', test_ids=['G3'],
+                engine_id='test', model='futur-modele-inconnu', test_ids=['G3','G10'],
                 settings=dict(repeats=1, warmup=False, profiles=['glassnux-helper'], language='en'),
             ), token)
             ids.append(run['run_id'])
@@ -104,7 +104,10 @@ def exercise(archive, tmp, engine_port):
                     break
                 time.sleep(0.1)
             session = request(base, '/api/run?id=' + ids[-1])
-            assert session['summary']['success'] == 1, session
+            assert session['summary']['success'] == 2, session
+            recovery = next(t for t in session['trials'] if t['id']=='G10')
+            assert json.loads(recovery['final'])['result']['missing_component']=='main.db-wal'
+            assert recovery['score']['success'] and recovery['assessment']['full_success']
             assert session['trials'][0]['tool_trace'], session
     backup = tmp / 'sauvegarde.zip'
     restored = tmp / 'historique restauré'
@@ -116,7 +119,7 @@ def exercise(archive, tmp, engine_port):
         assert state['engines'][0]['label'] == 'Moteur simulé'
         assert b'lang="en"' in request(base, '/')
         comparison = request(base, '/api/compare', {'run_ids': ids}, state['csrf'])
-        assert comparison['same_protocol'] and comparison['common_tests'] == 1, comparison
+        assert comparison['same_protocol'] and comparison['common_tests'] == 2, comparison
         assert request(base, '/api/export?id=' + ids[-1]).startswith(b'PK')
 
 

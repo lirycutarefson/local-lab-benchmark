@@ -154,7 +154,7 @@ def input_for(test, trial):
         notes.append('Ancien plan de commandes en prose : analyser les actions proposées, pas seulement les booléens.')
     docs = {
         'consignes': pretty(messages),
-        'corrige': pretty(dict(expected=test.get('expected'), limites=notes, **{k:test[k] for k in ['qualitative_reference','text_constraints'] if k in test})),
+        'corrige': pretty(dict(expected=test.get('expected'), limites=notes, **{k:test[k] for k in ['qualitative_reference','text_constraints','accepted_values'] if k in test})),
         'corpus_reference': pretty(dict(files=test.get('files', {}), docs=test.get('docs', {}))),
         'contrat_outils': pretty(dict(required=test.get('required', []), writable=test.get('writable', []), validator=test.get('validator'), definitions=suite.tools(test.get('language','fr')))),
         'execution': pretty(dict(status=trial.get('status'), error=trial.get('error'))),
