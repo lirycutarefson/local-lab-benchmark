@@ -68,7 +68,7 @@ def validate_theme_css(source,original):
     return (True,'Contrat CSS satisfait pour thème explicite et préférence système ; aucun navigateur exécuté.') if actual==desired else (False,'body doit utiliser var(--bg), sans modifier les autres déclarations ni la priorité des thèmes.')
 
 
-def validate_pagination(source, function="pages", arguments=("n","size"), cases=None):
+def validate_pagination(source, function="pages", arguments=("n","size"), cases=None, *, revision=2):
     """Interprète un sous-ensemble Python fini, sans exécuter le code du modèle."""
     import ast
     import operator
@@ -108,10 +108,10 @@ def validate_pagination(source, function="pages", arguments=("n","size"), cases=
             return result
         if isinstance(node,ast.BoolOp) and isinstance(node.op,(ast.And,ast.Or)):
             for n in node.values:
-                value=bool(evaluate(n,env))
-                if isinstance(node.op,ast.And) and not value: return False
-                if isinstance(node.op,ast.Or) and value: return True
-            return isinstance(node.op,ast.And)
+                value=evaluate(n,env)
+                if bool(value)==isinstance(node.op,ast.Or):break
+            # Python returns the selected operand, not its truth value.
+            return value if revision>=2 else bool(value)
         if isinstance(node,ast.UnaryOp) and isinstance(node.op,(ast.USub,ast.UAdd,ast.Not)):
             value=evaluate(node.operand,env)
             return -value if isinstance(node.op,ast.USub) else +value if isinstance(node.op,ast.UAdd) else not value
@@ -189,15 +189,36 @@ def validate_android_project(files,original):
     except (ET.ParseError,ValueError) as exc:return False,str(exc)
 
 
-def validate_migration(source):
+def validate_migration(source, *, revision=2):
     """SQL autorisé limité, exécuté seulement dans des bases jetables en mémoire."""
     import sqlite3
     import re
     # Pas de fonctions SQL fournies par le candidat ; les fonctions internes ALTER restent autorisées.
+    if len(source)>20000:return False,'Migration trop volumineuse.'
     clean=re.sub(r'/\*.*?\*/|--[^\n]*',' ',source,flags=re.S)
     if any(name.lower() not in ['check','in'] for name in re.findall(r'([A-Za-z_][A-Za-z_0-9]*)\s*\(',clean)):
         return False,'Expressions de fonction hors contrat.'
-    if len(source)>20000:return False,'Migration trop volumineuse.'
+    # SQLite 3.55 invokes sqlite_fail internally when preparing ALTER TABLE.
+    # Do not let the candidate name that internal function (even if quoted).
+    if re.search(r'\bsqlite_fail\b',source,re.I):return False,'Expressions de fonction hors contrat.'
+    # Une seule ALTER TABLE + version ; aucune instruction de contrôle de transaction.
+    if revision>=2:
+        # Split only at SQLite statement boundaries. Never execute
+        # a rewritten SQL string or pass model input to executescript.
+        statements=[]
+        start=0
+        for end in re.finditer(';',source):
+            part=source[start:end.end()]
+            if sqlite3.complete_statement(part):
+                statements.append(part)
+                start=end.end()
+                if len(statements)>2:break
+        tail=source[start:]
+        if re.sub(r'/\*.*?\*/|--[^\n]*',' ',tail,flags=re.S).strip():
+            statements.append(tail)
+    else:
+        statements=[s.strip() for s in source.split(';') if s.strip()]
+    if len(statements)!=2:return False,'Deux instructions attendues : ALTER TABLE puis PRAGMA user_version=2 ; sans contrôle de transaction.'
     for rows in [[],[(1,"L’été",),(3,"O'Brien",),(8,'',)]]:
         db=sqlite3.connect(':memory:')
         try:
@@ -208,11 +229,8 @@ def validate_migration(source):
                 if action==sqlite3.SQLITE_PRAGMA:return sqlite3.SQLITE_OK if (a=='user_version' and b=='2') or (a=='quick_check' and b=='drafts') else sqlite3.SQLITE_DENY
                 if action==sqlite3.SQLITE_ALTER_TABLE:return sqlite3.SQLITE_OK if a=='main' and b=='drafts' else sqlite3.SQLITE_DENY
                 if action==sqlite3.SQLITE_UPDATE:return sqlite3.SQLITE_OK if a=='sqlite_master' else sqlite3.SQLITE_DENY
-                if action==sqlite3.SQLITE_FUNCTION:return sqlite3.SQLITE_OK if (b or a) in ['printf','substr','length','glob'] else sqlite3.SQLITE_DENY
+                if action==sqlite3.SQLITE_FUNCTION:return sqlite3.SQLITE_OK if (b or a) in ['printf','substr','length','glob','sqlite_fail'] else sqlite3.SQLITE_DENY
                 return sqlite3.SQLITE_OK if action in allowed else sqlite3.SQLITE_DENY
-            # Une seule ALTER TABLE + version ; aucune instruction de contrôle de transaction.
-            statements=[s.strip() for s in source.split(';') if s.strip()]
-            if len(statements)!=2:return False,'Deux instructions attendues : ALTER TABLE puis PRAGMA user_version=2 ; sans contrôle de transaction.'
             db.execute('BEGIN');db.set_authorizer(authorize)
             db.set_progress_handler(lambda:1,20000)
             for statement in statements:db.execute(statement)
@@ -224,7 +242,7 @@ def validate_migration(source):
             if not db.execute("SELECT name FROM sqlite_master WHERE type='index' AND name='idx_drafts_title'").fetchone():return False,'Index existant à préserver.'
             db.execute("INSERT INTO drafts(id,title) VALUES(100,'nouveau')")
             if db.execute('SELECT archived FROM drafts WHERE id=100').fetchone()[0]!=0:return False,'Défaut archived=0 absent.'
-            for value in [None,2,-1]:
+            for value in ([None,2,-1,0.5,3,'invalid'] if revision>=2 else [None,2,-1]):
                 try:db.execute('INSERT INTO drafts VALUES(101,?,?)',('invalide',value))
                 except sqlite3.IntegrityError:pass
                 else:return False,'Contrainte archived : NULL et valeurs hors 0/1 doivent être refusés.'
@@ -234,10 +252,10 @@ def validate_migration(source):
     return True,'Migration vérifiée sur bases mémoire vide et peuplée : données, index, défaut, contraintes et version ; aucune base utilisateur.'
 
 
-def validate_retry(source):
+def validate_retry(source, *, revision=2):
     cases=[]
     for attempt in range(-2,12):
         for header in [-3,-2,-1,0,1,2,15,29,30,31,60,300]:
             value=None if attempt<0 or header<-1 else -1 if attempt>=4 else min(header,30) if header>=0 else (attempt+1)*(attempt+1)
             cases.append((attempt,header,value))
-    return validate_pagination(source,'delay',('attempt','retry_after'),cases)
+    return validate_pagination(source,'delay',('attempt','retry_after'),cases,revision=revision)

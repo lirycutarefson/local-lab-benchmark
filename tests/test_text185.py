@@ -10,7 +10,7 @@ import suite
 class TextResultTests(unittest.TestCase):
     def test_t6_requires_three_explicit_names_without_padding_and_versions_only_t6(self):
         before=suite.suite_180('fr')
-        revised={t['id']:t for t in suite.suite('fr')}
+        revised={t['id']:t for t in suite.suite_190('fr')}
         changed={t['id'] for t in before if t['test_hash']!=revised[t['id']]['test_hash']}
         self.assertEqual(changed,{'G5','G6','G7','T6'})
         for lang in ('fr','en'):

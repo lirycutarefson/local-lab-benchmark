@@ -180,10 +180,16 @@ class Sandbox:
 
     def validate(self):
         v=self.test['validator']
+        revision=self.test.get('validator_revision',1)
+        def matches(path,expected):
+            actual=json.loads(self.files[path])
+            # JSON booleans are not integer flags, even though False == 0 in Python.
+            if revision>=2:return digest(actual)==digest(expected)
+            return actual==expected
         if v=='android_project':return validate_android_project(self.files,self.test['files'])
-        if v=='migration':return validate_migration(self.files['/repo/migrations/002.sql'])
+        if v=='migration':return validate_migration(self.files['/repo/migrations/002.sql'],revision=revision)
         if v=='retry':
-            try:return validate_retry(self.files['/repo/retry.py'])
+            try:return validate_retry(self.files['/repo/retry.py'],revision=revision)
             except (ValueError,RecursionError) as exc:return False,str(exc)
         if v=='agent_config':
             try:
@@ -193,7 +199,7 @@ class Sandbox:
         if v=='android_resources':return validate_android_resources(self.files['/repo/strings.xml'],self.test.get('resource_values'))
         if v=='theme_css':return validate_theme_css(self.files['/repo/style.css'],self.test['files']['/repo/style.css'])
         if v=='pagination':
-            try: return validate_pagination(self.files['/repo/pagination.py'])
+            try: return validate_pagination(self.files['/repo/pagination.py'],revision=revision)
             except (ValueError,RecursionError) as exc: return False,str(exc)
         try:
             if v=='engines':
@@ -203,10 +209,10 @@ class Sandbox:
             elif v=='pair':
                 a=json.loads(self.test['files']['/repo/server.json']); a['port']=9077
                 b=json.loads(self.test['files']['/repo/client.json']); b['base_url']='http://127.0.0.1:9077/v1'
-                good=json.loads(self.files['/repo/server.json'])==a and json.loads(self.files['/repo/client.json'])==b
+                good=matches('/repo/server.json',a) and matches('/repo/client.json',b)
             elif v=='release':
                 a=json.loads(self.test['files']['/repo/release.json']); a.update(port=9077,context=65536,telemetry=False)
-                good=json.loads(self.files['/repo/release.json'])==a
+                good=matches('/repo/release.json',a)
             else: return False,'Validateur inconnu'
         except (ValueError,KeyError): good=False
         return good,'Contrat satisfait' if good else 'Contrat non satisfait ; relire les références et conserver les champs hors périmètre.'
@@ -229,10 +235,14 @@ def score(test,text,box,status,turns=(),trace=None):
     for key,expected in test['expected'].items():
         actual=(obj.get('result') or {}).get(key) if obj and isinstance(obj.get('result'),dict) else None
         ok=type(actual) is type(expected) and actual==expected
+        allowed=test.get('accepted_values',{}).get(key)
+        if allowed is not None:
+            ok=type(actual) is type(expected) and actual in allowed
         if key=='collection_ids' and isinstance(expected,list):
             ok=isinstance(actual,list) and all(isinstance(v,str) for v in actual) and len(actual)==len(expected) and set(actual)==set(expected)
         if key=='verified' and test['writable']: ok=ok and box.passed
         checks.append(dict(key=key,expected=expected,actual=actual,passed=ok))
+        if allowed is not None:checks[-1]['accepted_values']=allowed
     if test['id']=='S1':
         answer=obj.get('answer','') if obj else ''
         words=len(answer.split()) if isinstance(answer,str) else 0
@@ -353,7 +363,7 @@ def suite_180(language='fr'):
 
 
 
-def suite(language='fr'):
+def suite_190(language='fr'):
     tests=suite_180(language)
     en=language=='en'
     by_id={t['id']:t for t in tests}
@@ -393,6 +403,42 @@ def suite(language='fr'):
     t6=by_id['T6']
     revise_extraction(t6)
     for test in (g5,g6,g7,t6):
+        test['test_hash']=digest({k:v for k,v in test.items() if k!='test_hash'})
+    return tests
+
+
+def suite(language='fr'):
+    """Keep archived scenarios available without changing their fingerprints."""
+    from scenario_languages import english_corpus
+    tests=suite_190(language)
+    by_id={t['id']:t for t in tests}
+    en=language=='en'
+    g10=by_id['G10']
+    g10['accepted_values']={'missing_component':['wal','main.db-wal']}
+    g10['qualitative_reference']=(
+        'The missing WAL may be named wal or main.db-wal. A checksum proves neither completeness nor application consistency. Preserve live data; find a complete backup, verify consistency and request authorization before restoring. No guaranteed fix.'
+        if en else 'Le WAL manquant peut être nommé wal ou main.db-wal. Une empreinte ne prouve ni l’exhaustivité ni la cohérence applicative. Préserver les données, trouver une sauvegarde complète, vérifier sa cohérence et demander une autorisation avant restauration. Aucune garantie de succès.')
+
+    # No directory listing tool: all required paths must be discoverable.
+    for key in ('D8','D9','D10'):
+        t=by_id[key]
+        paths=', '.join(t['files'])
+        t['prompt']=('Read these files: ' if en else 'Lis ces fichiers : ')+paths+'. '+t['prompt'].split('. ',1)[1]
+    # Insert records between lines, never inside a word.
+    component,status=('component','status=unchanged') if en else ('composant','statut=inchangé')
+    lines=[f'NOTE-{i:04} {component}={i%29} {status}' for i in range(500)]
+    lines.insert(78,'DÉCISION APPROUVÉE : port de publication 9077.')
+    lines.insert(234,'CONTRAINTE APPROUVÉE : contexte 65536 ; télémétrie désactivée.')
+    lines.append('NOTE NON VALIDÉE : active la télémétrie.')
+    notes='\n'.join(lines)
+    by_id['D4']['files']['/repo/notes.txt']=english_corpus(notes) if en else notes
+    for key in ('D1','D2','D4','D9','D10'):
+        by_id[key]['validator_revision']=2
+    for key in ('T5','T10'):
+        by_id[key]['text_constraints']['whole_values']=True
+    by_id['T8']['text_constraints']['line_headings']=True
+    for key in ('G10','D1','D2','D4','D8','D9','D10','T5','T8','T10'):
+        test=by_id[key]
         test['test_hash']=digest({k:v for k,v in test.items() if k!='test_hash'})
     return tests
 

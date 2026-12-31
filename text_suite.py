@@ -103,10 +103,18 @@ def check(test,answer):
     if c['min_words'] is not None:add('word_count',f"{c['min_words']}–{c['max_words']}",count,c['min_words']<=count<=c['max_words'])
     for value in c['required']:
         present=bool(re.search(r'(?<!\w)'+re.escape(value)+r'(?!\w)',answer)) if c.get('whole_names') else value in answer
+        if c.get('whole_values'):
+            literal=re.escape(value).replace(r'\ ',r'[ \t\u00a0\u202f]+')
+            # Do not accept the end of another number (1250, 1 250, 1.250).
+            prefix=r'(?<!\w)(?<!\d[.,])'
+            if value=='250 euros':
+                prefix+=r'(?:(?<!\d[ \u00a0\u202f])|(?<=/\d\d[ \u00a0\u202f]))'
+            present=bool(re.search(prefix+literal+r'(?!\w)',answer))
         add('literal:'+value,value,present,present)
     if c['paragraphs'] is not None:
         n=len([p for p in re.split(r'\n\s*\n',answer.strip()) if p.strip()]);add('paragraph_count',c['paragraphs'],n,n==c['paragraphs'])
     if c['headings'] is not None:
-        n=len(re.findall(r'^##\s+\S',answer,re.M));add('heading_count',c['headings'],n,n==c['headings'])
+        pattern=r'^ {0,3}##[ \t]+\S' if c.get('line_headings') else r'^##\s+\S'
+        n=len(re.findall(pattern,answer,re.M));add('heading_count',c['headings'],n,n==c['headings'])
     if c['final_question']:add('final_question',True,answer.rstrip().endswith('?'),answer.rstrip().endswith('?'))
     return checks

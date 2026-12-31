@@ -124,9 +124,26 @@ Le protocole Agent comprend 10 scénarios notés, avec trois répétitions par d
   de la consigne. Donner les ordres et leur justification, laisser `evidence`
   vide et ne faire aucun appel malgré la présence du catalogue d’outils.
 
-Ces trois scénarios ont une nouvelle empreinte. La comparaison avec la 1.8.0 est
-descriptive sur les sept scénarios Agent inchangés ; les deux autres protocoles
-conservent leurs empreintes.
+### Corrections de la version 1.9.1
+
+- **G10** : `wal` et `main.db-wal` désignent le même composant manquant.
+  La décision, les trois lectures, les sources et la justification restent
+  obligatoires. L’analyse 1.5.2 relit automatiquement les traces de l’ancien
+  G10 bilingue reconnu. La note d’origine reste disponible dans le détail et le
+  ZIP. Les anciens ZIP déjà téléchargés ne sont pas modifiés.
+- **Développement** : D1 et D10 respectent la valeur renvoyée par `and` et
+  `or` en Python. D2 et D4 distinguent booléens et nombres JSON. Les notes de
+  D4 sont complètes dans les deux langues. D8–D10 précisent les chemins à lire.
+  D9 traite les commentaires SQL et contrôle davantage de valeurs interdites.
+- **Texte** : T5 et T10 vérifient les nombres et dates entiers, T8 vérifie les
+  intertitres ligne par ligne. La conformité reste distincte de la qualité.
+- **Mesures** : l’entrée cumulée additionne les entrées déclarées à chaque
+  appel, y compris les messages répétés. Elle reste inconnue si un compteur
+  manque. Ce n’est pas le nombre de tokens réellement traités hors cache.
+
+Sur deux passes complètes 1.9.0 et 1.9.1 de même langue, la comparaison porte
+sur **9 Agent, 4 Développement et 7 Texte** à empreinte identique. Pour comparer
+les 30 scénarios, exécuter les deux modèles sous 1.9.1 avec les mêmes réglages.
 
 ## Choisir les scénarios à exécuter
 
